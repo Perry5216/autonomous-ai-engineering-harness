@@ -2,8 +2,9 @@
 ### Asymmetric Tandem Architecture: Spark Cluster (DRI) + NVIDIA RTX 5090 Blackwell (Fast Reflex & Triage)
 
 [![Verified Checkpoints](https://img.shields.io/badge/Verified_Checkpoints-4_PASSING-00C853?style=for-the-badge&logo=checkmarx)](#)
-[![Spark Cluster](https://img.shields.io/badge/Spark_Cluster-ONLINE_(:8877)-brightgreen?style=for-the-badge&logo=apachespark)](#)
-[![RTX 5090 Blackwell](https://img.shields.io/badge/RTX_5090_Blackwell-OFFLINE-red?style=for-the-badge)](#)
+[![Spark Cluster](https://img.shields.io/badge/Spark_Cluster-10--LANE_DUAL_SPARK_(:8910)-brightgreen?style=for-the-badge&logo=apachespark)](#)
+[![RTX 5090 Blackwell](https://img.shields.io/badge/RTX_5090_Blackwell-ONLINE_(:8080_FRONT_DOOR)-00C853?style=for-the-badge)](#)
+[![Studio Roster](https://img.shields.io/badge/Studio_Roster-34_AGENTS_/_5_DIVISIONS-00b4d8?style=for-the-badge)](#)
 [![Live Simulation Showcase](https://img.shields.io/badge/Live_Showcase-PLANETARY_SIMULATION-ff6b6b?style=for-the-badge&logo=googlechrome)](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/)
 [![Dual Gate Policy](https://img.shields.io/badge/Gate_Policy-ZERO_MOCK_PASSES-blueviolet?style=for-the-badge)](#)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](#)
@@ -26,6 +27,35 @@
 - **Interactive Simulation Showcase**: Launch the [Live Subterranean Cartography & Colonist Simulation Showcase](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/) directly in your browser.
 - **Interactive Visual Dashboard**: Open [docs/index.html](https://perry5216.github.io/autonomous-ai-engineering-harness/) for the dark-mode real-time terminal and telemetry board.  
 - **Flight Recorder Incident Dump**: Inspect raw MSVC compiler error dumps, RTX 5090 Blackwell AST diagnoses, and surgical diffs in [telemetry/incidents/incident-2026-10-17-msvc-circular-include.json](telemetry/incidents/incident-2026-10-17-msvc-circular-include.json).
+
+---
+
+## 1B. v2 Evolution (Dec 2026): 10-Lane Dual-Spark Studio, Vetted Local Web Recon & Quality-Locked Self-Optimizer
+
+Since the October single-endpoint harness, the system has been expanded into a **10-lane distributed dual-Spark + RTX 5090 Front-Door studio** with live multi-agent local web research, headless Blender/Node/Python/C++20 pre-gates, Postgres self-learning lesson memory, and a quality-locked throughput optimizer (**full deep-dive: [docs/v2-10lane-self-optimizing-studio.md](docs/v2-10lane-self-optimizing-studio.md)**):
+
+```mermaid
+flowchart TD
+    Coord["Orchestrator + 34-Role / 5-Division Studio"] --> Front5090["RTX 5090 Blackwell Front-Door (:8080)\nqwen3.8-flash-next + Multi-Agent Web Recon"]
+    Coord --> Router8910["Gateway Router (:8910) · 10/10 Lanes\nSticky KV Affinity + Slow-Node Penalty"]
+    Router8910 --> S1["DGX Spark 1 (5 Lanes)\nQwen4-35B NVFP4"]
+    Router8910 --> S2["DGX Spark 2 (5 Lanes)\nQwen4-35B NVFP4"]
+    S1 --> Gate0["Gate 0 Real Toolchain\nBlender 5.2 / Node --check / AST / UE5 C++20"]
+    S2 --> Gate0
+    Gate0 -->|Pass| CrossVet["Alternate-Spark Vetter + Worktree Merge"]
+    Gate0 -->|Fail -> Repair| Lessons["Postgres /lessons Memory + SSD Web Doctor"]
+    Lessons -->|Inject Known Pitfalls| Router8910
+```
+
+| Capability | Oct 2026 Baseline (v1) | Dec 2026 Production (v2 Verified) | Reference Module |
+|---|---|---|---|
+| **Worker Parallelism** | Single Spark endpoint (`:8877`) | **10/10 Dual-Spark NVFP4 Lanes (`:8910`)** with Sticky KV Affinity + slow-node penalty | [`lane-manager.mjs`](scripts/v2-10lane-harness/lane-manager.mjs) |
+| **Front-Door + Web Recon** | RTX 5090 reflex + 2-hit snippet lookup | **RTX 5090 (`:8080`) + 3-Gear Local Answer Engine (`Perry // Nexus`)** (Hop-1/Hop-2 + idle Spark vetters + 3-wave Deep Research + SPA Playwright, `27/27` tests passing) | [`docs/v2-10lane-self-optimizing-studio.md`](docs/v2-10lane-self-optimizing-studio.md) |
+| **Display GPU Fence** | Shared desktop context | **RTX 5070 Ti hard-locked `C=0`** (`nvidia-smi` verified zero AI processes) | Cockpit Guard |
+| **Gate 0 Real Toolchain** | MSVC / ADR-0002 on C++ repo | **Multi-stack pre-vetting gate** (JSON, Node `--check`, Python AST + **headless Blender 5.2** `bpy` smoke, UE5 C++20 + ADR-0002, `77/77` circuit tests passing) | [`toolchain-gate.mjs`](scripts/v2-10lane-harness/toolchain-gate.mjs) |
+| **Self-Learning Memory** | Per-run ephemeral retries | **Postgres `studio_lessons` distiller** injecting past failure pitfalls into future Draft 1 | [`lesson-memory.mjs`](scripts/v2-10lane-harness/lesson-memory.mjs) |
+| **Worktree Sandboxing** | Single repo `dev` branch | **Multi-repo Worktree Wave** with isolated branch gates & zero-residue failure prune | [`worktree-wave.mjs`](scripts/v2-10lane-harness/worktree-wave.mjs) |
+| **Self-Healing & TPS Opt** | Static manual config | **7-day SSD web-research Flight Recorder + Quality-Locked Canary (`quality_score = 1.0`, `153.9 tok/s` verified on `spark1-qwen4`)** | [`cluster-optimizer.mjs`](scripts/v2-10lane-harness/cluster-optimizer.mjs) |
 
 ---
 
