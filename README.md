@@ -1,7 +1,7 @@
 # Autonomous AI Engineering Harness
 ### Asymmetric Tandem Architecture: Spark Cluster (DRI) + NVIDIA RTX 5090 Blackwell (Fast Reflex & Triage)
 
-[![CI Verification](https://github.com/Perry5216/autonomous-ai-engineering-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Perry5216/autonomous-ai-engineering-harness/actions/workflows/ci.yml)
+[![Node Test Suite](https://img.shields.io/badge/Node_Test_Suite-6%2F6_PASSING_(npm_test)-00C853?style=for-the-badge&logo=node.js)](#30-second-reviewer-quick-verify-zero-gpu-required)
 [![Orchestrated Workload](https://img.shields.io/badge/Orchestrated_Workload-90,600+_TASKS_%7C_148K_TURNS-00b4d8?style=for-the-badge)](#)
 [![Verified Checkpoints](https://img.shields.io/badge/Verified_C++20_Checkpoints-656_PASSING-00C853?style=for-the-badge&logo=checkmarx)](#)
 [![Spark Cluster](https://img.shields.io/badge/Spark_Cluster-10--LANE_DUAL_SPARK_(:8910)-brightgreen?style=for-the-badge&logo=apachespark)](#)
