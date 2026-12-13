@@ -65,16 +65,36 @@ $incidentDetail = if ($incidentValid) { "$($incFiles.Count) incident JSONs valid
 Write-VerifyStep "Flight Recorder Incident Dumps" $incidentValid $incidentDetail
 if (-not $incidentValid) { exit 1 }
 
-# 3. Architectural Decision Records (ADR 0001-0003)
+# 3. Architectural Decision Records (ADR 0001-0004)
 $adrFiles = @(
     "docs\adr\0001-asymmetric-10lane-dual-spark-5090-routing.md",
     "docs\adr\0002-subsystem-decoupling-and-god-class-ban.md",
-    "docs\adr\0003-quality-locked-self-optimization-and-gate0.md"
+    "docs\adr\0003-quality-locked-self-optimization-and-gate0.md",
+    "docs\adr\0004-18lane-asymmetric-ram-pcache-and-520tps-peak-tuning.md"
 )
 $adrMissing = @($adrFiles | Where-Object { -not (Test-Path (Join-Path $harnessRoot $_)) })
 $adrValid = ($adrMissing.Count -eq 0)
-Write-VerifyStep "Architectural Decision Records (ADR 0001-0003)" $adrValid "$(3 - $adrMissing.Count)/3 ADRs present"
+Write-VerifyStep "Architectural Decision Records (ADR 0001-0004)" $adrValid "$(4 - $adrMissing.Count)/4 ADRs present"
 if (-not $adrValid) { exit 1 }
+
+# 3b. 60-Second Full-Cluster Stress Benchmark Receipt
+$benchPath = Join-Path $harnessRoot "telemetry\benchmarks\cluster-burn-60s-18lane-2026-12-13.json"
+$benchValid = $false
+$benchDetail = ""
+if (Test-Path $benchPath) {
+    try {
+        $b = Get-Content $benchPath -Raw | ConvertFrom-Json
+        $r2 = $b.progression | Where-Object { $_.round -eq 2 } | Select-Object -First 1
+        if ($r2 -and $r2.requests_failed -eq 0 -and $r2.sustained_wall_out_tps -gt 500) {
+            $benchValid = $true
+            $benchDetail = "$($r2.requests_ok)/$($r2.requests_ok) OK | $($r2.sustained_wall_out_tps) tok/s sustained ($($r2.peak_10s_bucket_out_tps) tok/s peak)"
+        }
+    } catch {
+        $benchDetail = $_.Exception.Message
+    }
+}
+Write-VerifyStep "60-Second 18-Lane Cluster Benchmark Receipt" $benchValid $benchDetail
+if (-not $benchValid) { exit 1 }
 
 # 4. ADR 0002 Decoupling Linter & Worktree Controller
 $linterPath = Join-Path $harnessRoot "scripts\Test-ArchitecturalDecoupling.ps1"

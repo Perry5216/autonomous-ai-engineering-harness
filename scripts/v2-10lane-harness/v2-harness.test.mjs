@@ -387,3 +387,106 @@ test('Public telemetry and Flight Recorder incidents parse cleanly with zero emp
     assert.equal(leakRe.test(raw), false, `${name} leaked private path/IP`)
   }
 })
+
+test('18-lane asymmetric pool routes ChatML system-boundary prefixes to Spark 1 (PCACHE=40G) and one-shots to Spark 2 (PCACHE=0)', async () => {
+  assert.equal(computeAffinityEndpoint('', { cacheablePrefixTokens: 2048, promptTokens: 2400, userTurns: 1 }), 'spark1-qwen4')
+  assert.equal(computeAffinityEndpoint('', { cacheablePrefixTokens: 0, promptTokens: 2800, userTurns: 1 }), 'spark2-qwen4')
+  assert.equal(computeAffinityEndpoint('nexus:deep-search'), 'spark2-qwen4')
+  assert.equal(computeAffinityEndpoint('long:session-1'), 'spark1-qwen4')
+
+  const mgr = createLaneManager({
+    fetchJsonFn: async () => ({ ok: false, status: 0, json: null }),
+  })
+  const snap = await mgr.getPoolSnapshot({ forceRefresh: true })
+  assert.equal(snap.total_spark_lanes, 16)
+  assert.equal(snap.spark1_free, 8)
+  assert.equal(snap.spark2_free, 8)
+})
+
+test('Hardware-watermark v2 auto-tuner scales burst=5 on 16 Spark lanes, ratchets role caps, and pushes crossover tuning', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-hw-v2-'))
+  try {
+    const studioDir = path.join(tmpDir, 'studio')
+    const posted = []
+    const fetchJsonFn = async (url, init) => {
+      const u = String(url)
+      if (u.endsWith('/hardware-watermarks')) {
+        return {
+          ok: true,
+          json: {
+            spark1_memguard_low: { min_mem_avail_gib: 61.8 },
+            history_7d: {
+              max_prompt_tokens: 18500,
+              role_peaks: [{ agent_role: 'studio-programmer', max_comp: 2048, near_cap_hits: 3 }],
+            },
+            tuning: { sticky_token_threshold: 6000, spark1_pcache_gib: 40, spark2_pcache_gib: 0 },
+          },
+        }
+      }
+      if (u.endsWith('/lanes')) {
+        return { ok: true, json: { lane_pool: { total_spark_lanes: 16, busy_spark_lanes: 0, free_spark_lanes: 16 } } }
+      }
+      if (u.endsWith('/lanes/tuning')) {
+        posted.push(JSON.parse(init.body))
+        return { ok: true, json: { ok: true } }
+      }
+      if (u.includes(':8080/metrics')) {
+        return { ok: true, json: { engine: { arena_mib: 33812 }, requests: [{ file_blobs: 0 }] } }
+      }
+      return {
+        ok: true,
+        json: {
+          node_perf_1h: [
+            { endpoint_id: 'pc5090-strata', p50_tps: 227.1 },
+            { endpoint_id: 'spark1-qwen4', p50_tps: 178.8 },
+            { endpoint_id: 'spark2-qwen4', p50_tps: 190.4 },
+          ],
+          recent_requests: [],
+        },
+      }
+    }
+    const res = await optimizeTpsFromHistory(
+      { studio_dir: studioDir, run_canary: true },
+      {
+        fetchJsonFn,
+        postChat: async () => ({
+          dsh_routing: { endpoint_id: 'spark1-qwen4', tok_per_sec: 158.5 },
+          usage: { completion_tokens: 90 },
+          choices: [{
+            message: {
+              content: '```cpp\nvoid UAnimNotify_HeavySlam::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference) {\n  if (UAnimInstance* AnimInst = MeshComp ? MeshComp->GetAnimInstance() : nullptr) {\n    FOnMontageEnded EndDel;\n    EndDel.BindUObject(this, &UAnimNotify_HeavySlam::OnEnd);\n    AnimInst->Montage_SetEndDelegate(EndDel);\n  }\n}\n```\n```json\n{"hit_window_s": 0.1, "verified": true}\n```',
+            },
+          }],
+        }),
+      },
+    )
+    assert.equal(res.ok, true)
+    assert.equal(res.profile.version, 2)
+    assert.equal(res.profile.optimal_burst_per_spark, 5)
+    assert.equal(res.profile.hardware_tuning.spark1_pcache_gib, 40)
+    assert.equal(res.profile.hardware_tuning.sticky_token_threshold, 6000)
+    assert.equal(res.profile.role_max_tokens.programmer >= 3072, true)
+    assert.equal(posted.length, 1)
+    assert.equal(posted[0].spark1_pcache_gib, 40)
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
+
+test('60-second 18-lane stress-burn benchmark receipt and ADR-0004 contain valid metrics and zero private leaks', () => {
+  const benchPath = path.join(REPO_ROOT, 'telemetry', 'benchmarks', 'cluster-burn-60s-18lane-2026-12-13.json')
+  const raw = fs.readFileSync(benchPath, 'utf8')
+  const bench = JSON.parse(raw)
+  assert.equal(bench.cluster_topology.total_lanes, 18)
+  const r2 = bench.progression.find((p) => p.round === 2)
+  assert.equal(r2.requests_ok, 181)
+  assert.equal(r2.requests_failed, 0)
+  assert.equal(r2.sustained_wall_out_tps, 520.72)
+  assert.equal(r2.peak_10s_bucket_out_tps, 620.9)
+  assert.equal(r2.hardware_watermarks.rtx5070ti.ai_compute_violations, 0)
+
+  const adr4 = fs.readFileSync(path.join(REPO_ROOT, 'docs', 'adr', '0004-18lane-asymmetric-ram-pcache-and-520tps-peak-tuning.md'), 'utf8')
+  const leakRe = new RegExp([['5216', 'p'].join(''), '192\\.168\\.', '100\\.89\\.', '100\\.90\\.'].join('|'), 'i')
+  assert.equal(leakRe.test(raw), false, 'Benchmark receipt leaked private path/IP')
+  assert.equal(leakRe.test(adr4), false, 'ADR-0004 leaked private path/IP')
+})

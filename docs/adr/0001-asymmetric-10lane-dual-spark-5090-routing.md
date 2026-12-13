@@ -1,6 +1,6 @@
 # ADR-0001: Asymmetric Routing Across RTX 5090 Front-Door, 10-Lane Dual DGX Spark, and Hard RTX 5070 Ti Isolation
 
-- **Status**: Accepted (Production v2)
+- **Status**: Superseded in part by [ADR-0004](0004-18lane-asymmetric-ram-pcache-and-520tps-peak-tuning.md) (18-Lane Pool `8+8+2`, `PCACHE=40G`, `520.7 tok/s` Peak)
 - **Date**: 2026-12-13
 
 ## Context

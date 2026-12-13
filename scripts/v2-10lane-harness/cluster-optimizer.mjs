@@ -548,16 +548,42 @@ export async function runQualityGuardedCanary({
   }
 }
 
+export async function collectHardwareWatermarks({
+  gatewayBase = DEFAULT_GATEWAY_BASE,
+  strataBase = DEFAULT_STRATA_BASE,
+  fetchJsonFn = defaultFetchJson,
+} = {}) {
+  const [hwR, lanesR, strataR] = await Promise.all([
+    fetchJsonFn(`${gatewayBase}/hardware-watermarks`, null, 2500),
+    fetchJsonFn(`${gatewayBase}/lanes`, null, 2000),
+    fetchJsonFn(`${strataBase}/metrics`, null, 2000),
+  ])
+  return {
+    watermarks: hwR?.ok ? hwR.json : null,
+    lanes: lanesR?.ok ? lanesR.json : null,
+    strata: strataR?.ok ? strataR.json : null,
+    win_free_ram_gib: Number((os.freemem() / 1073741824).toFixed(2)),
+    win_total_ram_gib: Number((os.totalmem() / 1073741824).toFixed(1)),
+  }
+}
+
 export async function optimizeTpsFromHistory(opts = {}, deps = {}) {
   const t0 = Date.now()
   const studioDir = opts.studio_dir || deps.studioDir || DEFAULT_STUDIO_DIR
   const gatewayBase = opts.gateway_base || DEFAULT_GATEWAY_BASE
+  const strataBase = opts.strata_base || DEFAULT_STRATA_BASE
   const fetchJson = deps.fetchJsonFn || defaultFetchJson
   const postChat = deps.postChat || defaultPostChat
   const runCanary = opts.run_canary !== false
 
-  const metricsR = await fetchJson(`${gatewayBase}/metrics`, null, 2500)
+  const [metricsR, hwBundle] = await Promise.all([
+    fetchJson(`${gatewayBase}/metrics`, null, 2500),
+    collectHardwareWatermarks({ gatewayBase, strataBase, fetchJsonFn: fetchJson }),
+  ])
   const gwMetrics = metricsR?.ok ? metricsR.json : {}
+  const hw = hwBundle.watermarks || {}
+  const lanesPool = hwBundle.lanes?.lane_pool || {}
+  const strataMetrics = hwBundle.strata || null
 
   // Determine fastest Spark from recent 1h P50 / 24h avg tok/s
   const perfMap = {}
@@ -574,23 +600,102 @@ export async function optimizeTpsFromHistory(opts = {}, deps = {}) {
   let fastestSpark = 'spark1-qwen4'
   if (s2Tps > s1Tps * 1.04) fastestSpark = 'spark2-qwen4'
 
-  // Right-size per-role max_tokens from observed completions without risk of truncation
+  // Right-size per-role max_tokens from observed completions & 7-day DB role peaks
   const roleMaxTokens = {}
   const maxSeenByRole = {}
+  const nearCapRoles = new Set()
   for (const req of Array.isArray(gwMetrics?.recent_requests) ? gwMetrics.recent_requests : []) {
     const rawRole = String(req?.agent_role || '').toLowerCase()
     if (!rawRole.startsWith('studio-') || rawRole.includes('canary') || rawRole === 'studio-vetter') continue
     const shortRole = rawRole.replace(/^studio-/, '').replace(/-/g, '_')
     const cTok = toNum(req.completion_tokens, 0)
     if (cTok > (maxSeenByRole[shortRole] || 0)) maxSeenByRole[shortRole] = cTok
+    if (cTok >= 1900) nearCapRoles.add(shortRole)
+  }
+  for (const rp of Array.isArray(hw?.history_7d?.role_peaks) ? hw.history_7d.role_peaks : []) {
+    const rawRole = String(rp?.agent_role || '').toLowerCase()
+    if (!rawRole || rawRole.includes('canary') || rawRole === 'studio-vetter') continue
+    const shortRole = rawRole.replace(/^studio-/, '').replace(/-/g, '_')
+    const maxComp = toNum(rp.max_comp, 0)
+    if (maxComp > (maxSeenByRole[shortRole] || 0)) maxSeenByRole[shortRole] = maxComp
+    if (toNum(rp.near_cap_hits, 0) > 0 || maxComp >= 1900) nearCapRoles.add(shortRole)
   }
   for (const [r, maxTok] of Object.entries(maxSeenByRole)) {
-    const sized = Math.max(2048, Math.min(4096, Math.ceil((maxTok * 1.35) / 256) * 256))
+    const mult = nearCapRoles.has(r) ? 1.5 : 1.35
+    const ceilCap = nearCapRoles.has(r) ? 6144 : 4096
+    const floorCap = nearCapRoles.has(r) ? 3072 : 2048
+    const sized = Math.max(floorCap, Math.min(ceilCap, Math.ceil((maxTok * mult) / 256) * 256))
     roleMaxTokens[r] = sized
   }
 
-  // Optimal burst concurrency per Spark to keep batches in high-throughput region without KV thrash
-  const optimalBurstPerSpark = (s1Tps >= 65 && s2Tps >= 65) ? 3 : 2
+  // Optimal burst concurrency per Spark scales with unlocked hardware lanes (8/Spark -> 5 burst, 5/Spark -> 3 burst)
+  const totalSparkLanes = toNum(lanesPool.total_spark_lanes, 16)
+  const optimalBurstPerSpark = (s1Tps >= 65 && s2Tps >= 65) ? (totalSparkLanes >= 16 ? 5 : 3) : 2
+
+  // Hardware telemetry decisions: Spark minMemAvailable, max prompt tokens, CTX vs lanes, and 5090 Strata DDR5 arena
+  const s1MinAvail = toNum(hw?.spark1_memguard_low?.min_mem_avail_gib, toNum(hw?.spark1_meminfo?.available_gib, 0))
+  const maxPromptTok = toNum(hw?.history_7d?.max_prompt_tokens, 0)
+  const livePcache = toNum(hw?.tuning?.spark1_pcache_gib, 0)
+  const targetPcacheGib = (s1MinAvail > 0 && s1MinAvail < 22)
+    ? 16
+    : (livePcache >= 40 && s1MinAvail >= 55 ? 40 : (s1MinAvail >= 45 || livePcache >= 32 ? 32 : 16))
+
+  let stickyTokenThreshold = toNum(hw?.tuning?.sticky_token_threshold, 6000) || 6000
+  if (s1Tps > 0 && s2Tps > 0) {
+    if (stickyTokenThreshold >= 5000) {
+      if (s2Tps > s1Tps * 1.08) stickyTokenThreshold = 6800
+      else if (s1Tps >= s2Tps * 0.98) stickyTokenThreshold = 5200
+      else stickyTokenThreshold = 6000
+    } else {
+      if (s2Tps > s1Tps * 1.08) stickyTokenThreshold = 3400
+      else if (s1Tps >= s2Tps * 0.98) stickyTokenThreshold = 2400
+      else stickyTokenThreshold = 3000
+    }
+  }
+
+  const hardwareRecommendations = []
+  const hardwareFixesApplied = []
+  if (s1MinAvail > 0) {
+    if (maxPromptTok >= 200_000 && s1MinAvail >= 48) {
+      hardwareRecommendations.push(`spark1 peak prompt=${maxPromptTok}tok approaching 262K & minMemAvailable=${s1MinAvail}GiB -> CTX=524288 recommended`)
+    } else {
+      hardwareRecommendations.push(`CTX=262144 optimal (16 Spark lanes live; 7d max prompt=${maxPromptTok}tok, spark1 minMemAvailable=${s1MinAvail}GiB)`)
+    }
+    hardwareRecommendations.push(`spark1 PCACHE=${targetPcacheGib}GiB sticky target (spark2 locked at PCACHE=0 turbo)`)
+  }
+
+  const strataArenaMib = toNum(strataMetrics?.engine?.arena_mib, 0)
+  const recentStrataReqs = Array.isArray(strataMetrics?.requests) ? strataMetrics.requests.slice(0, 6) : []
+  const recentFileBlobs = recentStrataReqs.reduce((m, r) => Math.max(m, toNum(r?.file_blobs, 0)), 0)
+  if ((recentFileBlobs > 0 || (strataArenaMib > 0 && strataArenaMib < 33000)) && hwBundle.win_free_ram_gib >= 18) {
+    hardwareRecommendations.push(`Strata 5090 arena=${strataArenaMib}MiB / file_blobs=${recentFileBlobs}; Windows free RAM=${hwBundle.win_free_ram_gib}GiB -> STRATA_RAM_KEEP_GIB=14 recommended`)
+    const strataScriptPath = opts.start_strata_path || path.join(os.homedir(), 'dsh-platform', 'pc5090', 'start-strata.ps1')
+    if (opts.apply_hardware === true && fs.existsSync(strataScriptPath)) {
+      try {
+        const curPs1 = fs.readFileSync(strataScriptPath, 'utf8')
+        const m = curPs1.match(/\$env:STRATA_RAM_KEEP_GIB\s*=\s*"(\d+)"/)
+        if (m && Number(m[1]) > 14) {
+          fs.writeFileSync(strataScriptPath, curPs1.replace(/\$env:STRATA_RAM_KEEP_GIB\s*=\s*"\d+"/, '$env:STRATA_RAM_KEEP_GIB = "14"'), 'utf8')
+          hardwareFixesApplied.push(`lowered STRATA_RAM_KEEP_GIB ${m[1]}->14 in start-strata.ps1`)
+        }
+      } catch { /* ignore file write error */ }
+    }
+  } else if (strataArenaMib >= 33000 && recentFileBlobs === 0) {
+    hardwareRecommendations.push(`Strata 5090 33.8GiB DDR5 arena optimal (arena=${strataArenaMib}MiB, 0 SSD reads)`)
+  }
+
+  const tunePush = await fetchJson(`${gatewayBase}/lanes/tuning`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      sticky_token_threshold: stickyTokenThreshold,
+      spark1_pcache_gib: targetPcacheGib,
+      spark2_pcache_gib: 0,
+    }),
+  }, 1500)
+  if (tunePush?.ok) {
+    hardwareFixesApplied.push(`pushed gateway tuning: crossover=${stickyTokenThreshold}tok, spark1_pcache=${targetPcacheGib}GiB, spark2_pcache=0GiB`)
+  }
 
   let canaryResult = { ok: true, quality_score: 1, tps: s2Tps || s1Tps || 0, endpoint: fastestSpark, skipped: !runCanary, errors: [] }
   if (runCanary) {
@@ -604,7 +709,7 @@ export async function optimizeTpsFromHistory(opts = {}, deps = {}) {
   const existing = loadVerifiedTpsProfile(studioDir)
   const accepted = Boolean(canaryResult.ok && canaryResult.quality_score === 1)
   const profile = {
-    version: 1,
+    version: 2,
     verified_at: new Date().toISOString(),
     accepted,
     quality_score: canaryResult.quality_score,
@@ -615,6 +720,18 @@ export async function optimizeTpsFromHistory(opts = {}, deps = {}) {
     fastest_spark: fastestSpark,
     optimal_burst_per_spark: optimalBurstPerSpark,
     role_max_tokens: roleMaxTokens,
+    hardware_tuning: {
+      total_spark_lanes: totalSparkLanes,
+      spark1_min_mem_avail_gib: s1MinAvail || null,
+      max_prompt_tokens_7d: maxPromptTok,
+      sticky_token_threshold: stickyTokenThreshold,
+      spark1_pcache_gib: targetPcacheGib,
+      spark2_pcache_gib: 0,
+      strata_arena_mib: strataArenaMib || null,
+      strata_file_blobs_recent: recentFileBlobs,
+      recommendations: hardwareRecommendations,
+      fixes_applied: hardwareFixesApplied,
+    },
     rtx_5070ti: 'OFF (C=0)',
   }
 

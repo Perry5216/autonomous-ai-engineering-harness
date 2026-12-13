@@ -421,7 +421,7 @@
       <div class="brand">
         <div>
           <h1>Autonomous AI Engineering Harness</h1>
-          <p class="tagline">v2 Architecture: 10-Lane Dual DGX Spark (:8910) + RTX 5090 Blackwell Front-Door (:8080) + 34-Agent Studio</p>
+          <p class="tagline">v2.1 Architecture: 18-Lane Cluster (16 Dual DGX Spark @ 262K + 2 RTX 5090 Blackwell @ 520.7 tok/s Sustained)</p>
         </div>
       </div>
       <div class="header-actions" style="display: flex; align-items: center; gap: 1rem;">
@@ -434,7 +434,7 @@
         </a>
         <div class="pulse-badge">
           <span class="pulse-dot"></span>
-          <span id="system-status">10-LANE CLUSTER ONLINE</span>
+          <span id="system-status">18-LANE PEAK ONLINE</span>
         </div>
       </div>
     </header>
@@ -442,24 +442,24 @@
     <!-- Top Metrics -->
     <div class="metrics-grid">
       <div class="card">
-        <div class="card-label">Orchestrated Scale</div>
-        <div class="card-value accent-cyan" id="metric-tasks">90,600+</div>
-        <div class="card-subtext">148,251 Spark Turns &middot; 838 Subagents &middot; 5.16M 24h Tok</div>
+        <div class="card-label">60s Cluster Burn (18 Lanes)</div>
+        <div class="card-value accent-cyan" id="metric-tasks">520.7 tok/s</div>
+        <div class="card-subtext">620.9 tok/s Peak &middot; 181/181 OK (0 Fail) &middot; 356K Tok</div>
       </div>
       <div class="card">
         <div class="card-label">Verified Checkpoints</div>
         <div class="card-value accent-green" id="metric-checkpoints">656 / 656</div>
-        <div class="card-subtext">5 C++20 Suites + 141 Harness Tests &middot; 0 Mock Passes</div>
+        <div class="card-subtext">5 C++20 Suites + 111 Local + 9/9 CI Tests</div>
       </div>
       <div class="card">
-        <div class="card-label">10-Lane Quality Canary</div>
-        <div class="card-value accent-nvidia" id="metric-qa-score">153.9 tok/s</div>
-        <div class="card-subtext">10/10 Dual-Spark NVFP4 Lanes &middot; quality_score = 1.0</div>
+        <div class="card-label">Quality-Locked Canary</div>
+        <div class="card-value accent-nvidia" id="metric-qa-score">158.5 tok/s</div>
+        <div class="card-subtext">S1 PCACHE=40G RAM &middot; Xover=5200tok &middot; quality=1.0</div>
       </div>
       <div class="card">
         <div class="card-label">Active Target (<span id="metric-git-head">c44421983</span>)</div>
         <div class="card-value accent-purple"><a href="showcase/" style="color: inherit; text-decoration: none;">Deep-Mantle</a></div>
-        <div class="card-subtext">7,297 Commits &middot; RTX 5070 Ti C=0 &middot; <a href="showcase/" style="color: var(--accent-cyan); text-decoration: none;">Launch Showcase &rarr;</a></div>
+        <div class="card-subtext">7,297 Commits &middot; 5070 Ti C=0 / GPU Voice &middot; <a href="showcase/" style="color: var(--accent-cyan); text-decoration: none;">Showcase &rarr;</a></div>
       </div>
     </div>
 
@@ -471,14 +471,16 @@
           <div class="dot dot-yellow"></div>
           <div class="dot dot-green"></div>
         </div>
-        <div class="terminal-title">v2-cluster-telemetry &mdash; 10-Lane Dual-Spark (:8910) + RTX 5090 (:8080) + ColonyView (656 Checkpoints)</div>
+        <div class="terminal-title">v2.1-cluster-telemetry &mdash; 18-Lane Pool (16 Spark @ 262K + 2 RTX 5090) &mdash; ADR-0004 Peak</div>
         <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-green);">QUALITY LOCK 1.0</div>
       </div>
       <div class="terminal-body">
+        <div class="terminal-line"><span class="t-ts">[21:18:23]</span> <span class="t-tag">[BURN-60S]</span> <span class="t-ok">18/18 Lanes Saturated: 181/181 OK (0 fail) &middot; 520.72 tok/s sustained (620.9 tok/s peak 10s bucket)</span></div>
+        <div class="terminal-line"><span class="t-ts">[21:18:24]</span> <span class="t-tag">[SPARK-PCACHE]</span> <span class="t-diag">Spark 1 PCACHE=40GiB pure-RAM (no disk stall): +59.1% (178.84 tok/s, 197,760 cached tokens, 61.8GiB free)</span></div>
+        <div class="terminal-line"><span class="t-ts">[21:18:25]</span> <span class="t-tag">[STRATA-5090]</span> <span class="t-diag">RTX 5090 400W locked: 227.1 tok/s native, 298.9ms TTFT, 33.8GiB DDR5 arena + 1.44GiB PLE cache, 0 evictions</span></div>
+        <div class="terminal-line"><span class="t-ts">[21:19:08]</span> <span class="t-tag">[OPTIMIZER]</span> <span class="t-ok">Quality-Locked Canary PASS (quality_score=1.0 @ 158.5 tok/s on spark1-qwen4, Xover=5200tok, burst=5)</span></div>
+        <div class="terminal-line"><span class="t-ts">[21:36:18]</span> <span class="t-tag">[GPU-FENCE]</span> <span class="t-diag">RTX 5070 Ti LLM C=0 &middot; On-demand CUDA Voice verified (Whisper small.en 186ms + Piper TTS 235ms; 0 VRAM when OFF)</span></div>
         <div class="terminal-line"><span class="t-ts">[18:43:17]</span> <span class="t-tag">[GATE-0]</span> <span class="t-ok">Headless Blender 5.2 bpy + Node --check + Python AST + UE5 C++20 checks PASSED (adr0002_ok=true)</span></div>
-        <div class="terminal-line"><span class="t-ts">[18:43:18]</span> <span class="t-tag">[LANES-8910]</span> <span class="t-diag">Sticky KV Affinity verified on spark1-qwen4 &middot; 10/10 Dual-Spark NVFP4 lanes ready &middot; Postgres /lessons active</span></div>
-        <div class="terminal-line"><span class="t-ts">[18:43:20]</span> <span class="t-tag">[OPTIMIZER]</span> <span class="t-ok">Quality-Locked Canary PASS (quality_score=1.0 @ 153.9 tok/s on spark1-qwen4, burst_per_spark=3)</span></div>
-        <div class="terminal-line"><span class="t-ts">[18:45:00]</span> <span class="t-tag">[GPU-FENCE]</span> <span class="t-diag">RTX 5090 Front-Door ONLINE (:8080) &middot; RTX 5070 Ti Display GPU isolated (OFF / C=0 via nvidia-smi)</span></div>
         <div class="terminal-line"><span class="t-ts">[16:08:15]</span> <span class="t-tag">[SIMULATION]</span> <span class="t-ok">ColonyView headless simulation launched: 5,500 ticks @ 400 TPS</span></div>
         <div class="terminal-line"><span class="t-ts">[16:08:29]</span> <span class="t-tag">[HEATMAP]</span> <span class="t-diag">Spatial heatmap audit: 16,500 footsteps logged, 0 pathing oscillations, 0 congestion</span></div>
         <div class="terminal-line"><span class="t-ts">[16:08:31]</span> <span class="t-tag">[PACING]</span> <span class="t-ok">Event-Delta Boredom Sensor triggered 15 interventions across idle lulls</span></div>

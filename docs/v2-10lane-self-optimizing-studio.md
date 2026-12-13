@@ -1,6 +1,6 @@
-# v2 Architecture: 10-Lane Dual-Spark Studio, Vetted Local Web Recon & Quality-Locked Self-Optimizer
+# v2.1 Architecture: 18-Lane Dual-Spark Studio, Vetted Local Web Recon & Quality-Locked Self-Optimizer
 
-This document details the **v2 evolution** of the Autonomous AI Engineering Harness, expanding the original October single-endpoint tandem loop (`:8877` + RTX 5090 triage) into a **10-lane distributed engineering studio**, **multi-agent local answer & verification engine**, **headless toolchain Gate 0**, and **quality-locked cluster optimizer**.
+This document details the **v2 / v2.1 evolution** of the Autonomous AI Engineering Harness, expanding the original October single-endpoint tandem loop (`:8877` + RTX 5090 triage) into an **18-lane distributed engineering studio** (`8+8` Dual DGX Spark @ `262K` + `2` RTX 5090 lanes, **`520.72 tok/s` sustained**), **multi-agent local answer & verification engine**, **headless toolchain Gate 0**, and **hardware-watermark quality-locked cluster optimizer** ([ADR-0004](adr/0004-18lane-asymmetric-ram-pcache-and-520tps-peak-tuning.md)).
 
 ---
 
@@ -8,11 +8,11 @@ This document details the **v2 evolution** of the Autonomous AI Engineering Harn
 
 ```mermaid
 flowchart TD
-    Operator["Operator / Orchestrator (Antigravity + DSH NEXT)"] --> FrontDoor["RTX 5090 Blackwell Front-Door (:8080)\nqwen3.8-flash-next-iq2_xs (Fast Triage, Synthesis & Web Recon)"]
-    Operator --> Gateway["Gateway Router & Lease Pool (:8910)\nSticky KV Affinity + Slow-Node Penalty"]
+    Operator["Operator / Orchestrator (Antigravity + DSH NEXT)"] --> FrontDoor["RTX 5090 Blackwell Front-Door (:8080, 2 Lanes)\nqwen3.8-flash-next-iq2_xs (33.8G Arena · 1.44G PLE · 400W)"]
+    Operator --> Gateway["Gateway Router & Lease Pool (:8910)\nChatML Boundary Affinity + Fast Overflow"]
 
-    Gateway --> Spark1["DGX Spark 1 (:8910 pool, 5 Lanes)\nQwen4-35B NVFP4"]
-    Gateway --> Spark2["DGX Spark 2 (:8910 pool, 5 Lanes)\nQwen4-35B NVFP4"]
+    Gateway --> Spark1["DGX Spark 1 (:8910 pool, 8 Lanes @ 262K)\nQwen4-35B NVFP4 · PCACHE=40GiB Pure RAM"]
+    Gateway --> Spark2["DGX Spark 2 (:8910 pool, 8 Lanes @ 262K)\nQwen4-35B NVFP4 · PCACHE=0 Turbo"]
 
     Spark1 --> Gate0["Gate 0 Real Toolchain & ADR-0002\ntoolchain-gate.mjs"]
     Spark2 --> Gate0
@@ -20,22 +20,22 @@ flowchart TD
     LessonLoop -->|Inject Past Pitfalls| Gateway
     Gate0 -->|Pass| CrossVet["Cross-Spark Vetter & Worktree Merge\nworktree-wave.mjs"]
 
-    Watchdog["Health Watchdog & Quality-Locked TPS Optimizer\ncluster-optimizer.mjs"] -.->|7-Day SSD Error Cache| FrontDoor
+    Watchdog["Health Watchdog & Hardware-Watermark TPS Optimizer\ncluster-optimizer.mjs"] -.->|7-Day SSD Error Cache| FrontDoor
     Watchdog -.->|Canary quality_score == 1.0| Gateway
 
-    GPU5070["RTX 5070 Ti Display GPU (HARD ISOLATED: C=0)"]:::isolated
+    GPU5070["RTX 5070 Ti Display GPU (LLM ISOLATED: C=0 · Dedicated On-Demand Voice STT/TTS)"]:::isolated
 
     classDef isolated fill:#222,stroke:#ff5252,color:#ff8a80,stroke-dasharray: 5 5
 ```
 
-| Layer | v1 Baseline (Oct 2026) | v2 Production Architecture (Dec 2026) |
+| Layer | v1 Baseline (Oct 2026) | v2.1 Peak Architecture (Dec 2026) |
 |---|---|---|
-| **Worker Compute** | Single Spark endpoint (`:8877`) | **Dual DGX Spark 10-Lane Pool (`:8910`, 5 lanes × 2 nodes)** running `Qwen4-35B NVFP4` |
-| **Front-Door Reflex GPU** | RTX 5090 Blackwell (reflex triage only) | **RTX 5090 Blackwell (`:8080`, Strata `qwen3.8-flash-next-iq2_xs`)** handling triage, synthesis, VLM vision, and Hop-1/Hop-2 web recon |
-| **Display / Gaming GPU** | Shared desktop context | **RTX 5070 Ti strictly fenced (`C=0`)** — zero AI/CUDA workloads allowed to contaminate frame pacing |
-| **Web Research** | 2-hit `ddgs` search snippet lookup | **3-Gear Multi-Agent Engine (`Perry // Nexus`, `:3000`)**: Hop-1/Hop-2 gap-closer + idle Spark parallel source vetters + 3-wave Deep Research + SearXNG + Playwright SPA fallback |
+| **Worker Compute** | Single Spark endpoint (`:8877`) | **Dual DGX Spark 16-Lane Pool (`:8910`, `8` lanes × `2` nodes @ `262K` ctx)** running `Qwen4-35B NVFP4` (`520.72 tok/s` sustained cluster burn) |
+| **Front-Door Reflex GPU** | RTX 5090 Blackwell (reflex triage only) | **RTX 5090 Blackwell (`:8080`, Strata `qwen3.8-flash-next-iq2_xs`, 2 pipelined lanes)** with `33.8 GiB` DDR5 arena + `1.44 GiB` PLE cache + `min_tokens=2048` (`227.1 tok/s` native) |
+| **Display / Voice GPU** | Shared desktop context | **RTX 5070 Ti isolated (`C=0` for LLM)** with dedicated on-demand **Whisper `small.en` FP16 + Piper Neural TTS** (unloads to `0` VRAM when OFF) |
+| **Web Research** | 2-hit `ddgs` search snippet lookup | **3-Gear Multi-Agent Engine (`Perry // Nexus`, `:3000`)**: Hop-1/Hop-2 gap-closer + up to `12–14` idle Spark vetters + 3-wave Deep Research + SearXNG + Playwright SPA fallback |
 | **Agent Roster** | Generic coding + reviewer loop | **34-Role / 5-Division Studio** (Executive, Software Engineering, 2D/3D Game Dev incl. UE5 & Blender/Cascadeur, Creative Production, Quality/Security/Release) sharing unified `.md` contracts |
-| **Routing & Caching** | Round-robin stateless queue | **Sticky KV-Cache Affinity** (`x-dsh-affinity-key`) + automatic slow-node routing penalty + `:8910` shared headroom lease manager |
+| **Routing & Caching** | Round-robin stateless queue | **ChatML Boundary Affinity (`_cacheable_prefix_tokens`, `Xover=5200`)**: Spark 1 (`PCACHE=40GiB` RAM) achieves `87.5%` cached prompt hits (`-66%` TTFT); Spark 2 runs bare-metal `PCACHE=0` turbo |
 
 ---
 

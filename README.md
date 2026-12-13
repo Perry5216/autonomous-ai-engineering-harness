@@ -1,27 +1,27 @@
 # Autonomous AI Engineering Harness
 ### Asymmetric Tandem Architecture: Spark Cluster (DRI) + NVIDIA RTX 5090 Blackwell (Fast Reflex & Triage)
 
-[![Node Test Suite](https://img.shields.io/badge/Node_Test_Suite-6%2F6_PASSING_(npm_test)-00C853?style=for-the-badge&logo=node.js)](#30-second-reviewer-quick-verify-zero-gpu-required)
+[![Node Test Suite](https://img.shields.io/badge/Node_Test_Suite-9%2F9_PASSING_(npm_test)-00C853?style=for-the-badge&logo=node.js)](#30-second-reviewer-quick-verify-zero-gpu-required)
 [![Orchestrated Workload](https://img.shields.io/badge/Orchestrated_Workload-90,600+_TASKS_%7C_148K_TURNS-00b4d8?style=for-the-badge)](#)
 [![Verified Checkpoints](https://img.shields.io/badge/Verified_C++20_Checkpoints-656_PASSING-00C853?style=for-the-badge&logo=checkmarx)](#)
-[![Spark Cluster](https://img.shields.io/badge/Spark_Cluster-10--LANE_DUAL_SPARK_(:8910)-brightgreen?style=for-the-badge&logo=apachespark)](#)
-[![RTX 5090 Blackwell](https://img.shields.io/badge/RTX_5090_Blackwell-ONLINE_(:8080_FRONT_DOOR)-76B900?style=for-the-badge&logo=nvidia)](#)
+[![Spark Cluster](https://img.shields.io/badge/Spark_Cluster-16--LANE_DUAL_SPARK_+_2x5090_(520.7_tok%2Fs)-brightgreen?style=for-the-badge&logo=apachespark)](#1c-iterative-peak-tuning--60s-full-cluster-burn-adr-0004)
+[![RTX 5090 Blackwell](https://img.shields.io/badge/RTX_5090_Blackwell-ONLINE_(:8080_400W_LOCKED)-76B900?style=for-the-badge&logo=nvidia)](#)
 [![Studio Roster](https://img.shields.io/badge/Studio_Roster-34_AGENTS_/_5_DIVISIONS-8b5cf6?style=for-the-badge)](#)
 [![Live Simulation Showcase](https://img.shields.io/badge/Live_Showcase-PLANETARY_SIMULATION-ff6b6b?style=for-the-badge&logo=googlechrome)](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/)
 [![Dual Gate Policy](https://img.shields.io/badge/Gate_Policy-ZERO_MOCK_PASSES-blueviolet?style=for-the-badge)](#)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](LICENSE)
 
-> **Live Production Harness**: This repository documents and ships core verification modules from a bare-metal **10-Lane Dual DGX Spark + RTX 5090 Blackwell** autonomous software engineering & game development studio capable of writing, compiling, cross-vetting, playtesting, and self-healing complex C++20, Python/Blender, and Node.js systems without human intervention.
+> **Live Production Harness**: This repository documents and ships core verification modules from a bare-metal **18-Lane Dual DGX Spark (8+8 @ 262K) + RTX 5090 Blackwell (2 lanes)** autonomous software engineering & game development studio sustaining **`520.72 tok/s`** (`620.9 tok/s` peak 10s bucket, `181/181` OK) across C++20, Python/Blender, and Node.js systems without human intervention.
 
 ### 30-Second Reviewer Quick-Verify (Zero GPU Required)
 
 ```bash
 git clone https://github.com/Perry5216/autonomous-ai-engineering-harness.git
 cd autonomous-ai-engineering-harness
-npm test   # Runs Gate 0 toolchain, ADR-0002, Sticky KV affinity, Lesson Memory, Quality-Lock & real Git Worktree tests in < 2s
+npm test   # Runs Gate 0 toolchain, ADR-0002, 18-lane affinity, hardware-watermark optimizer, benchmark & worktree tests (9/9)
 ```
 
-- **Architecture Deep-Dives**: [v2 10-Lane Self-Optimizing Studio](docs/v2-10lane-self-optimizing-studio.md) · [ADR-0001: 10-Lane + 5090 + 5070 Ti Isolation](docs/adr/0001-asymmetric-10lane-dual-spark-5090-routing.md) · [ADR-0002: God-Class Ban](docs/adr/0002-subsystem-decoupling-and-god-class-ban.md) · [ADR-0003: Quality-Locked Optimizer & Gate 0](docs/adr/0003-quality-locked-self-optimization-and-gate0.md)
+- **Architecture Deep-Dives**: [v2 18-Lane Self-Optimizing Studio](docs/v2-10lane-self-optimizing-studio.md) · [ADR-0001: Asymmetric Routing](docs/adr/0001-asymmetric-10lane-dual-spark-5090-routing.md) · [ADR-0002: God-Class Ban](docs/adr/0002-subsystem-decoupling-and-god-class-ban.md) · [ADR-0003: Quality-Locked Optimizer & Gate 0](docs/adr/0003-quality-locked-self-optimization-and-gate0.md) · **[ADR-0004: 18-Lane Peak Tuning (`520.7 tok/s`)](docs/adr/0004-18lane-asymmetric-ram-pcache-and-520tps-peak-tuning.md)**
 - **Live Interactive Surfaces**: [GitHub Pages Telemetry Board](https://perry5216.github.io/autonomous-ai-engineering-harness/) · [Interactive Planetary Simulation Showcase](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/)
 
 ---
@@ -32,11 +32,12 @@ npm test   # Runs Gate 0 toolchain, ADR-0002, Sticky KV affinity, Lesson Memory,
 |---|---|---|
 | **Orchestrated Agent & Tool Workload** | **90,600+ Tasks (838 Subagents)** | Orchestrator session telemetry + subagent ledger |
 | **Logged Cluster Inference Turns** | **148,251 Spark Turns · 3,070 Web Recon Runs** | `spark-shim` & `web-shim` event streams (`5.16M` tokens / `1,925` calls in 24h gateway window) |
-| **Active Cluster Topology** | **10 / 10 Dual DGX Spark NVFP4 Lanes (`:8910`) + RTX 5090 (`:8080`)** | Gateway `:8910` + `RTX 5070 Ti` fenced off AI (`OFF / C=0` via `nvidia-smi`) |
-| **Quality-Locked Canary Throughput** | **153.9 tok/s (`quality_score = 1.0`)** | Deterministic UE5 C++20 + JSON canary (`spark1-qwen4`) + Headless **Blender 5.2** Gate 0 |
+| **Active Cluster Topology** | **18 / 18 Lanes: 16 Dual DGX Spark (`262K` ctx) + 2 RTX 5090 (`400W`)** | Gateway `:8910` + `RTX 5070 Ti` LLM-isolated (`C=0`; dedicated on-demand GPU Voice STT/TTS) |
+| **60s Sustained Cluster Burn** | **`520.72 tok/s` Sustained (`620.9 tok/s` Peak 10s Bucket)** | `181/181` OK (`0` failed), `356,246` tokens in `65.74s` ([benchmark receipt](telemetry/benchmarks/cluster-burn-60s-18lane-2026-12-13.json)) |
+| **Quality-Locked Canary Throughput** | **158.5 tok/s (`quality_score = 1.0`, `Xover = 5200 tok`)** | Deterministic UE5 C++20 + JSON canary (`spark1-qwen4` `PCACHE=40G`) + Headless **Blender 5.2** Gate 0 |
 | **Target C++20 Checkpoints (`ezEngine`)** | **656 / 656 Deterministic Checkpoints** | 5 Native Suites (`SubterraneanAndAI`: 241, `EndgameAndReadiness`: 159, `IndustryAndRooms`: 135, `CoreAndPawns`: 117, `PluginTest`: 4) |
 | **Target Git HEAD & Audit State** | **`c44421983` (`dev`, 7,297 commits)** | Round 25 collision/raycast audit green (`Stage11 = 3,720 µs`, `0` leaks) |
-| **Automated Harness & CI Tests** | **141 Local Assertions + CI Suite Passing** | `77` circuit, `27` web-recon, `12` ticket-runner, `11` web-shim, `6` scheduler, `6` CI (`npm test`), `0` failures |
+| **Automated Harness & CI Tests** | **117 Verified Assertions (`108` Local + `9/9` CI `npm test`)** | `77` circuit, `27` web-recon, `4` cluster-monitor, `9` standalone CI (`npm test`), `0` failures |
 | **Flight Recorder Incidents Triaged** | **16 Normalized Incident Dumps** | [telemetry/incidents/](telemetry/incidents/) & [`telemetry/live-telemetry.json`](telemetry/live-telemetry.json) |
 
 - **Interactive Simulation Showcase**: Launch the [Live Subterranean Cartography & Colonist Simulation Showcase](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/) directly in your browser.
@@ -45,32 +46,48 @@ npm test   # Runs Gate 0 toolchain, ADR-0002, Sticky KV affinity, Lesson Memory,
 
 ---
 
-## 1B. v2 Evolution (Dec 2026): 10-Lane Dual-Spark Studio, Vetted Local Web Recon & Quality-Locked Self-Optimizer
+## 1B. v2.1 Evolution (Dec 2026): 18-Lane Dual-Spark Studio, Vetted Local Web Recon & Quality-Locked Self-Optimizer
 
-Since the October single-endpoint harness, the system has been expanded into a **10-lane distributed dual-Spark + RTX 5090 Front-Door studio** with live multi-agent local web research, headless Blender/Node/Python/C++20 pre-gates, Postgres self-learning lesson memory, and a quality-locked throughput optimizer (**full deep-dive: [docs/v2-10lane-self-optimizing-studio.md](docs/v2-10lane-self-optimizing-studio.md)**):
+Since the October single-endpoint harness, the system has been expanded into an **18-lane distributed dual-Spark + RTX 5090 Front-Door studio** with pure-RAM ChatML prefix caching, live multi-agent local web research, headless Blender/Node/Python/C++20 pre-gates, Postgres self-learning lesson memory, and a hardware-watermark quality-locked throughput optimizer (**deep-dive: [docs/v2-10lane-self-optimizing-studio.md](docs/v2-10lane-self-optimizing-studio.md) · [ADR-0004](docs/adr/0004-18lane-asymmetric-ram-pcache-and-520tps-peak-tuning.md)**):
 
 ```mermaid
 flowchart TD
-    Coord["Orchestrator + 34-Role / 5-Division Studio"] --> Front5090["RTX 5090 Blackwell Front-Door (:8080)\nqwen3.8-flash-next + Multi-Agent Web Recon"]
-    Coord --> Router8910["Gateway Router (:8910) · 10/10 Lanes\nSticky KV Affinity + Slow-Node Penalty"]
-    Router8910 --> S1["DGX Spark 1 (5 Lanes)\nQwen4-35B NVFP4"]
-    Router8910 --> S2["DGX Spark 2 (5 Lanes)\nQwen4-35B NVFP4"]
+    Coord["Orchestrator + 34-Role / 5-Division Studio"] --> Front5090["RTX 5090 Blackwell (:8080, 2 Lanes)\nStrata qwen3.8-flash-next · 33.8G Arena · 400W"]
+    Coord --> Router8910["Gateway Router (:8910) · 18 Total Lanes\nChatML Boundary Affinity + Fast Overflow"]
+    Router8910 --> S1["DGX Spark 1 (8 Lanes @ 262K)\nQwen4-35B NVFP4 · PCACHE=40GiB RAM"]
+    Router8910 --> S2["DGX Spark 2 (8 Lanes @ 262K)\nQwen4-35B NVFP4 · PCACHE=0 Turbo"]
     S1 --> Gate0["Gate 0 Real Toolchain\nBlender 5.2 / Node --check / AST / UE5 C++20"]
     S2 --> Gate0
     Gate0 -->|Pass| CrossVet["Alternate-Spark Vetter + Worktree Merge"]
     Gate0 -->|Fail -> Repair| Lessons["Postgres /lessons Memory + SSD Web Doctor"]
     Lessons -->|Inject Known Pitfalls| Router8910
+    Voice5070["RTX 5070 Ti (LLM C=0)\nOn-Demand Whisper small.en + Piper TTS"] -.-> Coord
 ```
 
-| Capability | Oct 2026 Baseline (v1) | Dec 2026 Production (v2 Verified) | Reference Module |
+| Capability | Oct 2026 Baseline (v1) | Dec 2026 Peak (v2.1 Verified) | Reference Module |
 |---|---|---|---|
-| **Worker Parallelism** | Single Spark endpoint (`:8877`) | **10/10 Dual-Spark NVFP4 Lanes (`:8910`)** with Sticky KV Affinity + slow-node penalty | [`lane-manager.mjs`](scripts/v2-10lane-harness/lane-manager.mjs) |
-| **Front-Door + Web Recon** | RTX 5090 reflex + 2-hit snippet lookup | **RTX 5090 (`:8080`) + 3-Gear Local Answer Engine (`Perry // Nexus`)** (Hop-1/Hop-2 + idle Spark vetters + 3-wave Deep Research + SPA Playwright, `27/27` tests passing) | [`docs/v2-10lane-self-optimizing-studio.md`](docs/v2-10lane-self-optimizing-studio.md) |
-| **Display GPU Fence** | Shared desktop context | **RTX 5070 Ti hard-locked `C=0`** (`nvidia-smi` verified zero AI processes) | Cockpit Guard |
+| **Worker Parallelism** | Single Spark endpoint (`:8877`) | **18/18 Lanes (`8+8` Dual-Spark `262K` + `2` RTX 5090)** with pure-RAM `PCACHE=40G`, boundary affinity (`Xover=5200`) & fast overflow | [`lane-manager.mjs`](scripts/v2-10lane-harness/lane-manager.mjs) |
+| **Front-Door + Web Recon** | RTX 5090 reflex + 2-hit snippet lookup | **RTX 5090 (`:8080`, `227.1 tok/s` native, `1.44G` PLE cache) + 3-Gear `Perry // Nexus` (`:3000`)** (`27/27` tests passing) | [`docs/v2-10lane-self-optimizing-studio.md`](docs/v2-10lane-self-optimizing-studio.md) |
+| **Display / Voice GPU** | Shared desktop context | **RTX 5070 Ti LLM `C=0` isolated** + on-demand CUDA Voice (**Whisper `small.en` `186ms` + Piper TTS `235ms`**; `0` VRAM when OFF) | [ADR-0004](docs/adr/0004-18lane-asymmetric-ram-pcache-and-520tps-peak-tuning.md) |
 | **Gate 0 Real Toolchain** | MSVC / ADR-0002 on C++ repo | **Multi-stack pre-vetting gate** (JSON, Node `--check`, Python AST + **headless Blender 5.2** `bpy` smoke, UE5 C++20 + ADR-0002, `77/77` circuit tests passing) | [`toolchain-gate.mjs`](scripts/v2-10lane-harness/toolchain-gate.mjs) |
 | **Self-Learning Memory** | Per-run ephemeral retries | **Postgres `studio_lessons` distiller** injecting past failure pitfalls into future Draft 1 | [`lesson-memory.mjs`](scripts/v2-10lane-harness/lesson-memory.mjs) |
 | **Worktree Sandboxing** | Single repo `dev` branch | **Multi-repo Worktree Wave** with isolated branch gates & zero-residue failure prune | [`worktree-wave.mjs`](scripts/v2-10lane-harness/worktree-wave.mjs) |
-| **Self-Healing & TPS Opt** | Static manual config | **7-day SSD web-research Flight Recorder + Quality-Locked Canary (`quality_score = 1.0`, `153.9 tok/s` verified on `spark1-qwen4`)** | [`cluster-optimizer.mjs`](scripts/v2-10lane-harness/cluster-optimizer.mjs) |
+| **Self-Healing & TPS Opt** | Static manual config | **Hardware-Watermark Flight Recorder + Quality-Locked Canary (`quality_score = 1.0`, `158.5 tok/s` on `spark1-qwen4`)** | [`cluster-optimizer.mjs`](scripts/v2-10lane-harness/cluster-optimizer.mjs) |
+
+---
+
+## 1C. Iterative Peak Tuning & 60s Full-Cluster Burn ([ADR-0004](docs/adr/0004-18lane-asymmetric-ram-pcache-and-520tps-peak-tuning.md))
+
+Systematic 60-second 18-lane stress burns isolated and eliminated disk-checkpoint CPU stalls on Spark 1 (`--prompt-cache-disk` -> pure-RAM `PCACHE=40GiB`), monolithic prompt cache misses (routing completed ChatML `system` prefixes via `_cacheable_prefix_tokens`), and redundant `253 MiB` conversation-cache snapshots + SSD PLE reads on RTX 5090 (`--conversation-cache-min-tokens 2048 --conversation-cache-park-gain 512 --ple-row-cache 16777216`):
+
+| Burn Round | Sustained Cluster Out | Peak 10s Bucket | Requests OK | Spark 1 (`out / TTFT / cached`) | Spark 2 (`out / TTFT`) | RTX 5090 (`out / native / TTFT`) |
+|---|---|---|---|---|---|---|
+| **Round 0 Baseline** | `429.03 tok/s` | `508.2 tok/s` | `139 / 139` | `112.42 t/s` · `1,702 ms` · `n/a` | `180.01 t/s` · `357 ms` | `136.60 t/s` · `208.6 t/s` · `354 ms` |
+| **Round 1 (HW + Strata + GW)** | `444.98 tok/s` | `515.2 tok/s` | `144 / 144` | `112.88 t/s` · `1,661 ms` · `525` | `179.01 t/s` · `423 ms` | **`153.09 t/s`** · `224.9 t/s` · `308 ms` |
+| **Round 2 Peak (ChatML Cache)** | **`520.72 tok/s`** (**+21.4%**) | **`620.9 tok/s`** | **`181 / 181`** | **`178.84 t/s`** (**+59.1%**) · **`583 ms`** · **`197,760`** (`87.5%`) | **`190.36 t/s`** · `360 ms` | **`151.52 t/s`** · **`227.1 t/s`** · **`299 ms`** |
+
+- **Benchmark Receipt**: [`telemetry/benchmarks/cluster-burn-60s-18lane-2026-12-13.json`](telemetry/benchmarks/cluster-burn-60s-18lane-2026-12-13.json)
+- **Thermal & Memory Headroom Under Full 18-Lane Load**: RTX 5090 `67.73°C` peak (`400.00 W` cap, `1,269 MiB` free VRAM); Spark 1 `64°C` (`61.75 GiB` free RAM); Spark 2 `66°C` (`80.20 GiB` free RAM).
 
 ---
 

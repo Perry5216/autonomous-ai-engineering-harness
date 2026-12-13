@@ -1,10 +1,10 @@
 /**
  * Dynamic Agent Lane Manager & Elastic Work-Stealing Pool for Perry's DSH Cluster.
  * Coordinates across :8910 gateway's atomic /lanes/acquire + /lanes/release broker so:
- *  - Idle Spark lanes (Spark 1 + Spark 2, 10 lanes total) auto-parallelize single tasks
+ *  - Idle Spark lanes (Spark 1 + Spark 2, 16 lanes total, 8 per Spark) auto-parallelize single tasks
  *  - Fast-finishing shards release their lane leases immediately for waiting agents
  *  - Websearch (PERRY // NEXUS :3000 & dsh-perplexity-5090) and DSH agents share one pool
- *  - RTX 5070 Ti is strictly excluded at all times (C=0 invariant)
+ *  - RTX 5070 Ti is strictly excluded from LLM compute (C=0; dedicated on-demand Voice STT/TTS)
  */
 import crypto from 'node:crypto'
 
@@ -32,8 +32,31 @@ export function clamp(n, lo, hi) {
   return Math.max(lo, Math.min(hi, n))
 }
 
-export function computeAffinityEndpoint(affinityKey = '') {
-  const key = String(affinityKey || '').trim()
+export function computeAffinityEndpoint(affinityKey = '', opts = {}) {
+  const {
+    promptTokens = 0,
+    userTurns = 1,
+    isOneShot = false,
+    cacheablePrefixTokens = 0,
+    stickyTokenThreshold = 6000,
+  } = opts || {}
+  const key = String(affinityKey || '').trim().toLowerCase()
+  const thresh = Math.max(1000, Number(stickyTokenThreshold || 6000))
+  if (isOneShot || /^(oneshot|search|nexus|vet|bench|turbo):/.test(key)) {
+    return 'spark2-qwen4'
+  }
+  if (/^(long|repo|session|sticky):/.test(key)) {
+    return 'spark1-qwen4'
+  }
+  if (Number(cacheablePrefixTokens) >= 1024 || Number(promptTokens) >= thresh || Number(userTurns) >= 3) {
+    return 'spark1-qwen4'
+  }
+  if (Number(promptTokens) > 0 && Number(promptTokens) < thresh && Number(cacheablePrefixTokens) < 1024 && Number(userTurns) <= 1 && !key.includes(':')) {
+    return 'spark2-qwen4'
+  }
+  if (key.includes(':')) {
+    return 'spark1-qwen4'
+  }
   if (!key) return null
   const hex = crypto.createHash('sha1').update(key).digest('hex').slice(0, 8)
   const num = Number.parseInt(hex, 16)
@@ -44,8 +67,8 @@ export function createLaneManager({
   gatewayUrl = DEFAULT_GATEWAY_BASE,
   fetchJsonFn = defaultFetchJson,
   ttlMs = 350,
-  spark1Cap = 5,
-  spark2Cap = 5,
+  spark1Cap = 8,
+  spark2Cap = 8,
 } = {}) {
   const base = String(gatewayUrl || DEFAULT_GATEWAY_BASE).replace(/\/$/, '')
   const activeLeases = new Map()
@@ -121,8 +144,8 @@ export function createLaneManager({
     return fallback
   }
 
-  function tryAcquireLocally({ owner, role, label, kind, requested, reserveHeadroom, preferredEndpoint, excludeEndpoint, affinityKey = '', maxActivePerSpark = 5 }) {
-    const cap = clamp(Number(maxActivePerSpark || 5), 1, 5)
+  function tryAcquireLocally({ owner, role, label, kind, requested, reserveHeadroom, preferredEndpoint, excludeEndpoint, affinityKey = '', maxActivePerSpark = 8 }) {
+    const cap = clamp(Number(maxActivePerSpark || 8), 1, 8)
     const s1Free = Math.max(0, Math.min(spark1Cap, cap) - countLocalByEndpoint('spark1-qwen4'))
     const s2Free = Math.max(0, Math.min(spark2Cap, cap) - countLocalByEndpoint('spark2-qwen4'))
     const freeMap = { 'spark1-qwen4': s1Free, 'spark2-qwen4': s2Free }
@@ -180,7 +203,7 @@ export function createLaneManager({
     preferredEndpoint = null,
     excludeEndpoint = null,
     affinityKey = '',
-    maxActivePerSpark = 5,
+    maxActivePerSpark = 8,
     ttlSec = 90,
   } = {}) {
     if (preferredEndpoint && /5070/.test(String(preferredEndpoint))) {
@@ -201,7 +224,7 @@ export function createLaneManager({
         preferred_endpoint: preferredEndpoint || null,
         exclude_endpoint: excludeEndpoint || null,
         affinity_key: cleanAffinity,
-        max_active_per_spark: clamp(Number(maxActivePerSpark || 5), 1, 5),
+        max_active_per_spark: clamp(Number(maxActivePerSpark || 8), 1, 8),
         ttl_sec: ttlSec,
       }),
     }, 1600)
@@ -372,11 +395,11 @@ export function createLaneManager({
     role = 'worker',
     label = '',
     activePeers = 1,
-    maxShards = 3,
+    maxShards = 5,
     reserveHeadroom = 2,
     preferredEndpoint = null,
     affinityKey = '',
-    maxActivePerSpark = 5,
+    maxActivePerSpark = 8,
     ttlSec = 90,
   } = {}) {
     const check = await computeBurstBudget({ activePeers, maxShards, reserveHeadroom })
@@ -457,7 +480,7 @@ export function createLaneManager({
 export function formatLaneStatus(snap) {
   const s = snap || {}
   const lines = [
-    `CLUSTER LANE POOL (${s.source || 'gateway'}): free=${s.free_spark_lanes ?? 0}/${s.total_spark_lanes ?? 10} Sparks (S1=${s.spark1_free ?? 0}/5 free, S2=${s.spark2_free ?? 0}/5 free) | util=${s.utilization_pct ?? 0}% | 5090_free=${s.frontdoor_5090_free ?? 2}/2 | waiters=${s.queued_waiters ?? 0} | RTX 5070 Ti=${s.rtx_5070ti || 'OFF (C=0)'}`,
+    `CLUSTER LANE POOL (${s.source || 'gateway'}): free=${s.free_spark_lanes ?? 0}/${s.total_spark_lanes ?? 16} Sparks (S1=${s.spark1_free ?? 0}/8 free, S2=${s.spark2_free ?? 0}/8 free) | util=${s.utilization_pct ?? 0}% | 5090_free=${s.frontdoor_5090_free ?? 2}/2 | waiters=${s.queued_waiters ?? 0} | RTX 5070 Ti=${s.rtx_5070ti || 'OFF (C=0)'}`,
   ]
   const leases = Array.isArray(s.active_leases) ? s.active_leases : []
   lines.push(`ACTIVE LEASES (${leases.length}):${leases.length ? '' : ' none'}`)

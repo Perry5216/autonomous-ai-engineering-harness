@@ -1,0 +1,123 @@
+{
+  "benchmark_id": "cluster-burn-60s-18lane-2026-12-13",
+  "date": "2026-12-13T21:18:23Z",
+  "cluster_topology": {
+    "total_lanes": 18,
+    "endpoints": {
+      "pc5090-strata": {
+        "hardware": "NVIDIA GeForce RTX 5090 32 GB",
+        "runtime": "Strata 0.1.73 + DFlash2",
+        "model": "qwen3.8-flash-next-iq2_xs",
+        "lanes": 2,
+        "power_limit_w": 400,
+        "expert_arena_mib": 33812,
+        "ple_row_cache": 16777216,
+        "conversation_cache_min_tokens": 2048
+      },
+      "spark1-qwen4": {
+        "hardware": "NVIDIA DGX Spark (GB10 128 GiB Unified)",
+        "runtime": "TensorFold 1.3.8 + DFlash2 (fast-plus)",
+        "model": "qwen4-35b-a3b-uncensored-nvfp4",
+        "lanes": 8,
+        "context_per_lane": 262144,
+        "prompt_cache_gib": 40,
+        "prompt_cache_disk": false,
+        "role": "sticky-prefix-heavy + control-plane"
+      },
+      "spark2-qwen4": {
+        "hardware": "NVIDIA DGX Spark (GB10 128 GiB Unified, CX7 200GbE)",
+        "runtime": "TensorFold 1.3.8 + DFlash2 (fast-plus)",
+        "model": "qwen4-35b-a3b-uncensored-nvfp4",
+        "lanes": 8,
+        "context_per_lane": 262144,
+        "prompt_cache_gib": 0,
+        "role": "bare-metal-turbo-oneshot"
+      }
+    },
+    "rtx_5070ti": {
+      "llm_compute": "OFF (C=0)",
+      "dedicated_role": "On-demand GPU Voice (Whisper small.en + Piper Neural TTS) & Desktop Display"
+    }
+  },
+  "progression": [
+    {
+      "round": 0,
+      "label": "Baseline (S1 PCACHE=32G disk, Strata min_tok=256 / 90MiB PLE cache, Xover=2400tok)",
+      "requests_ok": 139,
+      "requests_failed": 0,
+      "wall_drain_s": 65.93,
+      "prompt_tokens": 203916,
+      "completion_tokens": 28286,
+      "total_tokens": 232202,
+      "sustained_wall_out_tps": 429.03,
+      "peak_10s_bucket_out_tps": 508.2,
+      "per_endpoint": {
+        "pc5090-strata": { "ok": 50, "sustained_out_tps": 136.60, "avg_native_tps": 208.64, "avg_ttft_ms": 354.17, "p50_wall_ms": 2341, "p95_wall_ms": 3549 },
+        "spark2-qwen4": { "ok": 54, "sustained_out_tps": 180.01, "avg_native_tps": 26.00, "avg_ttft_ms": 356.71, "p50_wall_ms": 8802, "p95_wall_ms": 12338 },
+        "spark1-qwen4": { "ok": 35, "sustained_out_tps": 112.42, "avg_native_tps": 17.83, "avg_ttft_ms": 1702.02, "p50_wall_ms": 14104, "p95_wall_ms": 22619 }
+      }
+    },
+    {
+      "round": 1,
+      "label": "Round 1 (S1 PCACHE=40G pure RAM, Strata min_tok=2048 + 1.44GiB PLE cache, Gateway overflow)",
+      "requests_ok": 144,
+      "requests_failed": 0,
+      "wall_drain_s": 65.47,
+      "prompt_tokens": 213961,
+      "sum_cached_tokens": 525,
+      "completion_tokens": 29133,
+      "total_tokens": 243094,
+      "sustained_wall_out_tps": 444.98,
+      "peak_10s_bucket_out_tps": 515.2,
+      "per_endpoint": {
+        "pc5090-strata": { "ok": 54, "sustained_out_tps": 153.09, "avg_native_tps": 224.89, "avg_ttft_ms": 308.40, "p50_wall_ms": 2216, "p95_wall_ms": 2713 },
+        "spark2-qwen4": { "ok": 54, "sustained_out_tps": 179.01, "avg_native_tps": 24.80, "avg_ttft_ms": 423.25, "p50_wall_ms": 9468, "p95_wall_ms": 12402 },
+        "spark1-qwen4": { "ok": 36, "sustained_out_tps": 112.88, "avg_native_tps": 18.41, "avg_ttft_ms": 1660.55, "p50_wall_ms": 13192, "p95_wall_ms": 20109 }
+      }
+    },
+    {
+      "round": 2,
+      "label": "Round 2 Peak (ChatML system-boundary prefix framing + 18-lane steady saturation)",
+      "requests_ok": 181,
+      "requests_failed": 0,
+      "wall_drain_s": 65.74,
+      "prompt_tokens": 322014,
+      "sum_cached_tokens": 197760,
+      "completion_tokens": 34232,
+      "total_tokens": 356246,
+      "sustained_wall_out_tps": 520.72,
+      "peak_10s_bucket_out_tps": 620.9,
+      "avg_ttft_ms": 424.97,
+      "p50_wall_ms": 6728,
+      "p95_wall_ms": 11726,
+      "per_endpoint": {
+        "pc5090-strata": { "ok": 56, "sustained_out_tps": 151.52, "avg_native_tps": 227.10, "avg_ttft_ms": 298.93, "p50_wall_ms": 2167, "p95_wall_ms": 2674 },
+        "spark2-qwen4": { "ok": 57, "sustained_out_tps": 190.36, "avg_native_tps": 25.63, "avg_ttft_ms": 359.87, "p50_wall_ms": 9052, "p95_wall_ms": 11725 },
+        "spark1-qwen4": { "ok": 68, "sustained_out_tps": 178.84, "avg_native_tps": 27.10, "avg_ttft_ms": 583.33, "p50_wall_ms": 6932, "p95_wall_ms": 13096, "sum_cached_tokens": 197760, "cache_hit_pct": 87.5 }
+      },
+      "hardware_watermarks": {
+        "spark1": { "util_max_pct": 96, "temp_peak_c": 64, "power_avg_w": 41.05, "power_peak_w": 78.01, "clk_min_mhz": 2398, "clk_max_mhz": 2496, "lowest_mem_avail_gib": 61.75, "peak_tensorfold_gib": 51.55 },
+        "spark2": { "util_max_pct": 96, "temp_peak_c": 66, "power_avg_w": 42.67, "power_peak_w": 68.71, "clk_min_mhz": 2398, "clk_max_mhz": 2489, "lowest_mem_avail_gib": 80.20, "peak_tensorfold_gib": 34.40 },
+        "rtx5090": { "util_max_pct": 99, "temp_peak_c": 67.73, "power_avg_w": 326.66, "clk_steady_mhz": 2791, "vram_lowest_free_mib": 1269, "win_ram_lowest_free_gib": 23.69, "ssd_file_blobs": 0, "ollama_sightings": 0 },
+        "rtx5070ti": { "ai_compute_violations": 0, "state": "OFF (C=0)" }
+      },
+      "buckets_10s": [
+        { "window": "0-10s", "completed_reqs": 11, "out_tps": 228.4 },
+        { "window": "10-20s", "completed_reqs": 30, "out_tps": 558.8 },
+        { "window": "20-30s", "completed_reqs": 29, "out_tps": 528.3 },
+        { "window": "30-40s", "completed_reqs": 31, "out_tps": 598.6 },
+        { "window": "40-50s", "completed_reqs": 29, "out_tps": 534.8 },
+        { "window": "50-60s", "completed_reqs": 33, "out_tps": 620.9 },
+        { "window": "60-76s(drain)", "completed_reqs": 18, "out_tps": 220.9 }
+      ]
+    }
+  ],
+  "post_burn_canary": {
+    "quality_score": 1,
+    "canary_tps": 158.5,
+    "total_spark_lanes": 16,
+    "sticky_token_threshold": 5200,
+    "spark1_pcache_gib": 40,
+    "spark2_pcache_gib": 0
+  }
+}

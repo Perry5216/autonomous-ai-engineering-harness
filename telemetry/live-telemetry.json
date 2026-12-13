@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-13T18:45:00Z",
-  "humanTimestamp": "2026-12-13 18:45:00 UTC",
-  "architectureVersion": "v2 (10-Lane Dual DGX Spark + RTX 5090 Blackwell Front-Door)",
+  "timestamp": "2026-12-13T21:37:00Z",
+  "humanTimestamp": "2026-12-13 21:37:00 UTC",
+  "architectureVersion": "v2.1 (18-Lane: 16 Dual DGX Spark @ 262K + 2 RTX 5090 Blackwell + Dedicated 5070 Ti GPU Voice)",
   "verifiedCheckpoints": 656,
   "checkpointBreakdown": {
     "ColonySubterraneanAndAI": 241,
@@ -10,7 +10,7 @@
     "ColonyCoreAndPawns": 117,
     "ColonyPluginTest": 4
   },
-  "testStatus": "PASSING (656/656 C++20 Checkpoints + v2 CI Harness Suite)",
+  "testStatus": "PASSING (656/656 C++20 Checkpoints + 111 Local / 9/9 CI Suite)",
   "gitHead": "c44421983",
   "gitBranch": "dev",
   "totalCommits": 7297,
@@ -25,14 +25,25 @@
     "totalTokens": 5161597
   },
   "clusterTopology": {
-    "sparkPoolLanes": "10 / 10 (5 lanes x 2 DGX Spark NVFP4 nodes on :8910)",
-    "frontDoor5090": "ONLINE (:8080, qwen3.8-flash-next-iq2_xs)",
-    "rtx5070TiFence": "OFF (C=0 compute apps verified via nvidia-smi)",
+    "totalComputeLanes": 18,
+    "sparkPoolLanes": "16 / 16 (8 lanes x 2 DGX Spark NVFP4 nodes on :8910 @ 262K ctx; S1 PCACHE=40GiB RAM, S2 PCACHE=0 turbo)",
+    "frontDoor5090": "ONLINE (:8080, Strata qwen3.8-flash-next-iq2_xs, 2 pipelined lanes, 33.8GiB DDR5 arena, 1.44GiB PLE cache, 400W cap)",
+    "rtx5070TiRole": "LLM OFF (C=0); Dedicated on-demand CUDA Voice (Whisper small.en FP16 186ms + Piper Neural TTS 235ms)",
+    "sustainedClusterBurn60s": {
+      "sustainedOutTps": 520.72,
+      "peak10sBucketOutTps": 620.9,
+      "requestsOk": "181 / 181 (0 failed)",
+      "totalTokens": 356246,
+      "spark1CachedTokens": 197760,
+      "receipt": "telemetry/benchmarks/cluster-burn-60s-18lane-2026-12-13.json"
+    },
     "qualityLockedCanary": {
       "endpoint": "spark1-qwen4",
       "qualityScore": 1,
-      "tps": 153.9,
-      "optimalBurstPerSpark": 3,
+      "tps": 158.5,
+      "stickyTokenThreshold": 5200,
+      "spark1PcacheGib": 40,
+      "optimalBurstPerSpark": 5,
       "gate0Blender52Smoked": true
     }
   },
