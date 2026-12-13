@@ -1,3 +1,5 @@
+> **v2 Evolution Note (Dec 2026):** The v2 multi-repo Node.js worktree pipeline (`worktree-wave.mjs`) with Gate 0 enforcement and merge queues is documented in [`v2-10lane-self-optimizing-studio.md`](v2-10lane-self-optimizing-studio.md) and [`scripts/v2-10lane-harness/worktree-wave.mjs`](../scripts/v2-10lane-harness/worktree-wave.mjs).
+
 # Controlling Agentic Chaos: Git Worktree Sandboxing & Atomic Promotion
 
 ## 1. The Chaos Problem in Autonomous AI Workflows

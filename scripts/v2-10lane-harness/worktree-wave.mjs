@@ -9,8 +9,52 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { executeTicket, isDone, loadTickets, markDone } from './ticket-runner.mjs'
-import { runToolchainGate } from '../perry-plugin-circuit/toolchain-gate.mjs'
+import { runToolchainGate } from './toolchain-gate.mjs'
+
+function isDone(ticket) {
+  return /^(done|complete|completed|closed|verified)$/i.test(String(ticket?.status || '').trim())
+}
+
+function loadTickets(featureDir) {
+  const issuesDir = path.join(featureDir, 'issues')
+  if (!fs.existsSync(issuesDir)) return []
+  return fs.readdirSync(issuesDir)
+    .filter((n) => n.endsWith('.md'))
+    .sort()
+    .map((n) => {
+      const body = fs.readFileSync(path.join(issuesDir, n), 'utf8')
+      const idMatch = n.match(/^(\d+)/) || body.match(/^#\s*(\d+)/m)
+      const statusMatch = body.match(/\*\*Status:\*\*\s*([^\r\n]+)/i)
+      const blockedMatch = body.match(/\*\*Blocked\s*by:\*\*\s*([^\r\n]+)/i)
+      const titleMatch = body.match(/^#\s+(.+)$/m)
+      const roleMatch = body.match(/\*\*Role:\*\*\s*([^\r\n]+)/i)
+      const blockedRaw = blockedMatch ? blockedMatch[1].trim() : ''
+      const blockedBy = /none|^-$|^$/i.test(blockedRaw) ? [] : (blockedRaw.match(/\d+/g) || [])
+      return {
+        id: idMatch ? idMatch[1] : n.replace(/\.md$/, ''),
+        title: titleMatch ? titleMatch[1].trim() : n,
+        status: statusMatch ? statusMatch[1].trim() : 'open',
+        role: roleMatch ? roleMatch[1].trim() : 'programmer',
+        blockedBy,
+      }
+    })
+}
+
+function markDone(mdPath, note = '') {
+  if (!fs.existsSync(mdPath)) return
+  let text = fs.readFileSync(mdPath, 'utf8')
+  if (/\*\*Status:\*\*/i.test(text)) {
+    text = text.replace(/(\*\*Status:\*\*\s*)([^\r\n]+)/i, '$1done')
+  } else {
+    text = `${text.trimEnd()}\n\n**Status:** done${note ? ` (${note})` : ''}\n`
+  }
+  fs.writeFileSync(mdPath, text, 'utf8')
+}
+
+async function resolveExecuteTicket() {
+  const mod = await import('./ticket-runner.mjs').catch(() => null)
+  return mod?.executeTicket || null
+}
 
 export const DEFAULT_WORKSPACES_CONFIG = path.join(os.homedir(), '.dsh', 'stack', 'workspaces.json')
 export const DEFAULT_MERGE_QUEUE_PATH = path.join(os.homedir(), '.dsh', 'stack', 'data', 'merge-queue.json')
@@ -208,7 +252,10 @@ export async function runWorktreeTicket({
 } = {}) {
   const absRoot = path.resolve(repoRoot)
   const featureName = path.basename(featureDir || 'feature').replace(/[^a-zA-Z0-9._-]/g, '_')
-  const runFn = execTicketFn || executeTicket
+  const runFn = execTicketFn || (await resolveExecuteTicket())
+  if (typeof runFn !== 'function') {
+    throw new Error('executeTicket runner not available without execTicketFn')
+  }
 
   if (dryRun || !isGitRepo(absRoot)) {
     const res = await runFn(ticket, featureDir, { dryRun, repoRoot: absRoot })

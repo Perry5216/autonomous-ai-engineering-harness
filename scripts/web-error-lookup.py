@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-DEFAULT_CACHE_PATH = Path(os.environ.get("DSH_WEB_CACHE", r"C:\Users\5216p\.dsh\cache\web-error-cache.json"))
+DEFAULT_CACHE_PATH = Path(os.environ.get("DSH_WEB_CACHE", os.path.expanduser(os.path.join("~", ".dsh", "cache", "web-error-cache.json"))))
 DEFAULT_TTL_SECONDS = 7 * 24 * 3600  # 7 days
 MAX_CACHE_ENTRIES = 500
 

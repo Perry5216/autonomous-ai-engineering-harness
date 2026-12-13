@@ -1,0 +1,14 @@
+{
+  "name": "autonomous-ai-engineering-harness",
+  "version": "2.0.0",
+  "description": "10-lane Dual DGX Spark + RTX 5090 Blackwell autonomous AI engineering studio harness with Gate 0 real toolchain checks, Postgres repair lessons, Sticky KV affinity, zero-residue git worktree waves, and quality-locked self-optimization.",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test scripts/v2-10lane-harness/v2-harness.test.mjs"
+  }
+}

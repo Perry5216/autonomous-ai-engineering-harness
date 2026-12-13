@@ -29,12 +29,12 @@ ENDPOINT_SPARK = "http://127.0.0.1:8877/v1/chat/completions"
 MODEL_5090 = "qwen3.8-flash-next"
 MODEL_SPARK = "qwen3.8-flash-next"
 
-EZ_EXE = os.path.abspath(r"C:\Users\5216p\ezEngine\Output\Bin\WinVs2022Debug64\ColonyView.exe")
-REPORT_JSON = os.path.abspath(r"C:\Users\5216p\ezEngine\ColonyPlaytestReport.json")
-CLOSED_LOOP_MD = os.path.abspath(r"C:\Users\5216p\ezEngine\ColonyPlaytest_Spark_5090_ClosedLoop.md")
-ROADMAP_MD = os.path.abspath(r"C:\Users\5216p\ezEngine\ColonyPlaytest_FunLoops_Roadmap.md")
-BATCH_JSON = os.path.abspath(r"C:\Users\5216p\ezEngine\ColonyPlaytest_NextWorkBatch.json")
-BATCH_MD = os.path.abspath(r"C:\Users\5216p\ezEngine\ColonyPlaytest_NextWorkBatch.md")
+EZ_EXE = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", "Output", "Bin", "WinVs2022Debug64", "ColonyView.exe"))
+REPORT_JSON = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", "ColonyPlaytestReport.json"))
+CLOSED_LOOP_MD = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", "ColonyPlaytest_Spark_5090_ClosedLoop.md"))
+ROADMAP_MD = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", "ColonyPlaytest_FunLoops_Roadmap.md"))
+BATCH_JSON = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", "ColonyPlaytest_NextWorkBatch.json"))
+BATCH_MD = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", "ColonyPlaytest_NextWorkBatch.md"))
 
 def check_cluster_health() -> tuple[bool, bool]:
     s5090, sSpark = False, False
@@ -159,7 +159,7 @@ def run_monte_carlo(seeds: list[int] = [101, 202, 303], ticks: int = 1200, batch
     }
     for seed in seeds:
         biome = biome_names.get(seed, f"Cavern Seed {seed}")
-        out_file = os.path.abspath(f"C:\\Users\\5216p\\ezEngine\\ColonyPlaytest_Seed_{seed}.json")
+        out_file = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", f"ColonyPlaytest_Seed_{seed}.json"))
         print(f"  --> Simulating Seed {seed}: {biome}...")
         cmd = [EZ_EXE, "--playtest", "--playtest-ticks", str(ticks), "--playtest-batch", str(batch_ticks), "--playtest-out", out_file]
         t0 = time.time()
@@ -781,7 +781,7 @@ def main():
     sync_to_portfolio_repo()
 
 def sync_to_portfolio_repo():
-    portfolio_dir = os.path.abspath(r"C:\Users\5216p\Projects\autonomous-ai-engineering-harness")
+    portfolio_dir = os.path.abspath(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
     if not os.path.exists(portfolio_dir):
         return
     playtest_dest = os.path.join(portfolio_dir, "telemetry", "playtest")
@@ -789,7 +789,7 @@ def sync_to_portfolio_repo():
     import shutil
     
     # Generate visual SVG heatmap
-    svg_script = os.path.abspath(r"C:\Users\5216p\ezEngine\scripts\generate_svg_heatmap.py")
+    svg_script = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", "scripts", "generate_svg_heatmap.py"))
     if os.path.exists(svg_script):
         try:
             subprocess.run([sys.executable, svg_script], cwd=os.path.dirname(svg_script), check=True)
@@ -800,7 +800,7 @@ def sync_to_portfolio_repo():
         if os.path.exists(src):
             shutil.copy2(src, playtest_dest)
             
-    ez_svg = os.path.abspath(r"C:\Users\5216p\ezEngine\telemetry\playtest\heatmap_latest.svg")
+    ez_svg = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine", "telemetry", "playtest", "heatmap_latest.svg"))
     if os.path.exists(ez_svg):
         shutil.copy2(ez_svg, playtest_dest)
 

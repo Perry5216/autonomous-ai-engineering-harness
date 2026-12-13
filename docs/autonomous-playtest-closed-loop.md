@@ -1,3 +1,5 @@
+> **v2 Evolution Note (Dec 2026):** This closed-loop verification architecture now feeds a 10-lane Dual DGX Spark + RTX 5090 Front-Door studio with Gate 0 headless Blender/C++20/AST checks, Postgres repair lessons, and quality-locked TPS optimization — see [`v2-10lane-self-optimizing-studio.md`](v2-10lane-self-optimizing-studio.md) and [`docs/adr/`](adr/).
+
 # Autonomous Dual-Agent Playtesting, Living Simulation & AI Self-Building Loop
 ### Asymmetric Tandem: DGX Spark Cluster (Lead Systems & Game Director) + NVIDIA RTX 5090 Blackwell (Reflex QA Director)
 

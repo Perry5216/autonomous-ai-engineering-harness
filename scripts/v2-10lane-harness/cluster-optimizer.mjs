@@ -14,7 +14,11 @@ import path from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { runToolchainGate } from './toolchain-gate.mjs'
-import { perplexitySearch } from '../dsh-perplexity-5090/run.mjs'
+
+async function resolvePerplexitySearch() {
+  const mod = await import('../dsh-perplexity-5090/run.mjs').catch(() => null)
+  return mod?.perplexitySearch || null
+}
 
 const execFileAsync = promisify(execFile)
 
@@ -139,7 +143,9 @@ export async function researchSymptomWithCache(symptomOrQuery, {
     if (typeof searchFn === 'function') {
       receipts = String(await searchFn(query, sig) || '').trim()
     } else {
-      const res = await perplexitySearch({ query, mode: 'speed', focus: 'docs', max_results: 4 })
+      const searchModFn = await resolvePerplexitySearch()
+      if (!searchModFn) return { ok: false, cache_hit: false, signature: sig, query, receipts: '' }
+      const res = await searchModFn({ query, mode: 'speed', focus: 'docs', max_results: 4 })
       const cites = Array.isArray(res?.citations) ? res.citations.slice(0, 4) : []
       const citeLines = cites.map((c) => `- [${c.title || c.url}](${c.url}): ${String(c.snippet || '').slice(0, 140)}`)
       const ansHead = String(res?.answer || '').trim().slice(0, 500)

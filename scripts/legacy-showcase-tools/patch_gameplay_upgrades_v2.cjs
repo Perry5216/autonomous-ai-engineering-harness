@@ -1,9 +1,11 @@
+const os = require('node:os');
+const nodePath = require('node:path');
 const fs = require('fs');
 const vm = require('vm');
 
-const srcPath = 'C:/Users/5216p/ezEngine/Data/Samples/ColonyView/UI/Pawn_and_WorldMap_Showcase.html';
-const dest1 = 'c:/Users/5216p/Projects/autonomous-ai-engineering-harness/docs/showcase/Pawn_and_WorldMap_Showcase.html';
-const dest2 = 'c:/Users/5216p/Projects/autonomous-ai-engineering-harness/docs/showcase/index.html';
+const srcPath = nodePath.join(os.homedir(), 'ezEngine/Data/Samples/ColonyView/UI/Pawn_and_WorldMap_Showcase.html');
+const dest1 = nodePath.join(__dirname, '../../docs/showcase/Pawn_and_WorldMap_Showcase.html');
+const dest2 = nodePath.join(__dirname, '../../docs/showcase/index.html');
 
 console.log('Reading from:', srcPath);
 let content = fs.readFileSync(srcPath, 'utf8');

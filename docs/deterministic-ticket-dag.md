@@ -1,3 +1,5 @@
+> **v2 Evolution Note (Dec 2026):** Multi-workspace worktree execution (`--worktree`), Gate 0 real toolchain checks, and Sticky KV Affinity routing are documented in [`v2-10lane-self-optimizing-studio.md`](v2-10lane-self-optimizing-studio.md) and [`docs/adr/`](adr/).
+
 # Deterministic Ticket DAG & Autonomous State Machine
 
 ## 1. The Need for Structured Task Management

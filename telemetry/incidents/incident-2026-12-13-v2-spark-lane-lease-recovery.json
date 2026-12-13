@@ -1,0 +1,21 @@
+{
+  "incident_id": "INC-20261213-184318",
+  "timestamp": "2026-12-13T18:43:18Z",
+  "target_subsystem": "Dual DGX Spark 10-Lane Pool (spark2-qwen4 :8910 /lanes)",
+  "trigger": "Transient Upstream Exception Spike & Lane Lease Recovery Check",
+  "triage_engine": {
+    "device": "Cluster Watchdog & Gateway /lanes/penalty + Quality-Guarded Canary",
+    "endpoint": "http://127.0.0.1:8910/v1/chat/completions",
+    "model": "qwen4-35b-a3b-uncensored-nvfp4",
+    "inference_throughput_tok_per_sec": 153.9,
+    "latency_ms": 129
+  },
+  "root_cause": "Two upstream socket cancellations triggered by aborted streaming requests registered in recent_errors telemetry on spark2-qwen4 while sticky lane leases stayed active.",
+  "resolution": "Watchdog audited node_perf_1h (spark1 78.9 tok/s, spark2 76.7 tok/s), confirmed 0 stale leases remaining after /lanes/clear-stale, and verified the quality-locked UE5 C++20 + JSON canary on spark1-qwen4 (quality_score = 1.0 @ 153.9 tok/s, burst_per_spark = 3).",
+  "verification_post_repair": {
+    "canary_quality_score": 1.0,
+    "canary_tps": 153.9,
+    "free_lanes": "10/10",
+    "status": "RESOLVED_AUTONOMOUSLY"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "incident_id": "INC-20261213-184317",
+  "timestamp": "2026-12-13T18:43:17Z",
+  "target_subsystem": "DSH Cluster Front-Door (pc5090-strata :8080 & :8910 /v1/chat/completions)",
+  "trigger": "Cluster Watchdog Error Spike: 1x HTTP 400 broken PNG chunk + 10x HTTP 502 structured_output_failed (duplicate JSON key)",
+  "triage_engine": {
+    "device": "NVIDIA GeForce RTX 5090 Blackwell (:8080 Front-Door + 7-Day SSD Error Cache)",
+    "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+    "model": "qwen3.8-flash-next-iq2_xs",
+    "inference_throughput_tok_per_sec": 97.6,
+    "baseline_tok_per_sec": 66.1,
+    "latency_ms": 661
+  },
+  "raw_error_signature": "invalid_request_error (broken PNG chunk) + structured_output_failed (duplicate JSON key: showStockWidget)",
+  "root_cause": "Synthetic smoke images truncated before IEND triggered upstream HTTP 400 on Strata, while strict response_format widget classifiers caused iq2_xs to trip Strata's duplicate-key JSON validator with HTTP 502.",
+  "resolution": "Replaced corrupted smoke asset with valid IHDR/IDAT/IEND PNG, added pre-flight base64 PNG trailer validation returning clean client HTTP 422 before dispatch, and added gateway HTTP 502 structured-JSON fallback recovery with automatic duplicate-key deduplication.",
+  "verification_post_repair": {
+    "broken_png_preflight_status": 422,
+    "structured_widget_status": 200,
+    "canary_quality_score": 1.0,
+    "rtx_5070ti_compute_apps": 0,
+    "status": "RESOLVED_AUTONOMOUSLY"
+  }
+}

@@ -10,9 +10,12 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 
-export const DEFAULT_PYTHON_BIN = fs.existsSync('C:\\Users\\operator\\AppData\\Local\\Programs\\Python\\Python312\\python.exe')
-  ? 'C:\\Users\\operator\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
-  : 'python'
+export const DEFAULT_PYTHON_BIN = process.env.DSH_PYTHON_BIN
+  || (process.platform === 'win32'
+    ? (fs.existsSync(path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Python', 'Python312', 'python.exe'))
+      ? path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Python', 'Python312', 'python.exe')
+      : 'python')
+    : 'python3')
 
 export const DEFAULT_BLENDER_BIN = fs.existsSync('C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe')
   ? 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe'

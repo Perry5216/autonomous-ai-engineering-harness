@@ -15,6 +15,8 @@ $RECYCLE.BIN/
 *.log
 scratch/
 tmp/
+__pycache__/
+*.pyc
 
 # Proprietary Game Source Protection (Zero Game Code in Harness Showcase)
 *.cpp
@@ -27,4 +29,7 @@ tmp/
 *5090_BATCH*.md
 *BATCH*_TASK*.md
 *BATCH*_MASTER_OUTPUT.md
+
+# Private Local Tools (Kept out of public repo)
+tools/outreach/
 

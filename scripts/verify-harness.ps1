@@ -2,7 +2,8 @@
 <#
 .SYNOPSIS
     verify-harness.ps1 - Automated Verification & Integrity Smoke Test
-    Validates harness components, ticket DAG parser, ADR 0002 linter, and live telemetry.
+    Validates v2 10-lane harness tests, ADRs, incident Flight Recorder schemas,
+    ADR 0002 linter, worktree sandbox controller, and live telemetry integrity.
 #>
 
 [CmdletBinding()]
@@ -21,7 +22,7 @@ function Write-VerifyStep([string]$title, [bool]$passed, [string]$detail = "") {
 }
 
 Write-Host "`n==============================================================================" -ForegroundColor Cyan
-Write-Host " AUTONOMOUS AI ENGINEERING HARNESS - VERIFICATION SUITE" -ForegroundColor Cyan
+Write-Host " AUTONOMOUS AI ENGINEERING HARNESS v2 - VERIFICATION SUITE" -ForegroundColor Cyan
 Write-Host " Workspace: $harnessRoot" -ForegroundColor Cyan
 Write-Host "==============================================================================`n" -ForegroundColor Cyan
 
@@ -34,43 +35,67 @@ if (Test-Path $telemPath) {
         $json = Get-Content $telemPath -Raw | ConvertFrom-Json
         if ($json.verifiedCheckpoints -gt 0 -and $json.gitHead) {
             $telemValid = $true
-            $telemDetail = "$($json.verifiedCheckpoints) verified checkpoints recorded (HEAD: $($json.gitHead))"
+            $telemDetail = "$($json.verifiedCheckpoints) checkpoints | $($json.orchestratedTasks) agent tasks | HEAD $($json.gitHead)"
         }
     } catch {
         $telemDetail = $_.Exception.Message
     }
 }
-Write-VerifyStep "Live Telemetry Schema & Integrity" $telemValid $telemDetail
+Write-VerifyStep "Live Telemetry Schema & Scale Metrics" $telemValid $telemDetail
+if (-not $telemValid) { exit 1 }
 
-# 2. Incident Flight Recorder Dump
-$incidentPath = Join-Path $harnessRoot "telemetry\incidents\incident-2026-10-17-msvc-circular-include.json"
-$incidentValid = $false
-$incidentDetail = ""
-if (Test-Path $incidentPath) {
+# 2. Incident Flight Recorder Dumps (Zero Empty Columns)
+$incFiles = Get-ChildItem -Path (Join-Path $harnessRoot "telemetry\incidents\*.json") -ErrorAction SilentlyContinue
+$badIncidents = @()
+foreach ($f in $incFiles) {
     try {
-        $inc = Get-Content $incidentPath -Raw | ConvertFrom-Json
-        if ($inc.incident_id -and $inc.triage_engine.latency_ms -gt 0) {
-            $incidentValid = $true
-            $incidentDetail = "$($inc.incident_id): MSVC C2061 triaged in $($inc.triage_engine.latency_ms)ms ($($inc.triage_engine.device))"
+        $inc = Get-Content $f.FullName -Raw | ConvertFrom-Json
+        $sub = if ($inc.target_subsystem) { $inc.target_subsystem } else { $inc.subsystem }
+        $trig = if ($inc.trigger) { $inc.trigger } elseif ($inc.title) { $inc.title } else { $inc.category }
+        $st = if ($inc.verification_post_repair.status) { $inc.verification_post_repair.status } else { $inc.status }
+        if (-not ($inc.incident_id -and $sub -and $trig -and $st)) {
+            $badIncidents += $f.Name
         }
     } catch {
-        $incidentDetail = $_.Exception.Message
+        $badIncidents += $f.Name
     }
 }
+$incidentValid = ($incFiles.Count -ge 14 -and $badIncidents.Count -eq 0)
+$incidentDetail = if ($incidentValid) { "$($incFiles.Count) incident JSONs validated (0 empty fields)" } else { "Invalid: $($badIncidents -join ', ')" }
 Write-VerifyStep "Flight Recorder Incident Dumps" $incidentValid $incidentDetail
+if (-not $incidentValid) { exit 1 }
 
-# 3. ADR 0002 Decoupling Linter
+# 3. Architectural Decision Records (ADR 0001-0003)
+$adrFiles = @(
+    "docs\adr\0001-asymmetric-10lane-dual-spark-5090-routing.md",
+    "docs\adr\0002-subsystem-decoupling-and-god-class-ban.md",
+    "docs\adr\0003-quality-locked-self-optimization-and-gate0.md"
+)
+$adrMissing = @($adrFiles | Where-Object { -not (Test-Path (Join-Path $harnessRoot $_)) })
+$adrValid = ($adrMissing.Count -eq 0)
+Write-VerifyStep "Architectural Decision Records (ADR 0001-0003)" $adrValid "$(3 - $adrMissing.Count)/3 ADRs present"
+if (-not $adrValid) { exit 1 }
+
+# 4. ADR 0002 Decoupling Linter & Worktree Controller
 $linterPath = Join-Path $harnessRoot "scripts\Test-ArchitecturalDecoupling.ps1"
-Write-VerifyStep "ADR 0002 Architectural Decoupling Linter" (Test-Path $linterPath) "Enforces modular subsystem boundaries and blocks God-class bloat"
-
-# 4. Worktree Sandbox Controller
 $wtPath = Join-Path $harnessRoot "scripts\Invoke-AgentWorktree.ps1"
+Write-VerifyStep "ADR 0002 Architectural Decoupling Linter" (Test-Path $linterPath) "Enforces modular subsystem boundaries and blocks God-class bloat"
 Write-VerifyStep "Git Worktree Sandbox Controller" (Test-Path $wtPath) "Guarantees blast-radius confinement and zero-residue rollback"
 
 # 5. Example Ticket DAG
 $tickets = Get-ChildItem -Path (Join-Path $harnessRoot "examples\tickets\*.md") -ErrorAction SilentlyContinue
 $ticketsValid = ($tickets.Count -ge 2)
 Write-VerifyStep "Topological Ticket DAG Specifications" $ticketsValid "$($tickets.Count) example tickets discovered with dependency chains"
+
+# 6. Execute v2 Node.js Harness Unit & Worktree Isolation Tests
+$v2Test = Join-Path $harnessRoot "scripts\v2-10lane-harness\v2-harness.test.mjs"
+Write-VerifyStep "v2 Harness Unit & Worktree Test Suite" (Test-Path $v2Test) "Running node --test scripts/v2-10lane-harness/v2-harness.test.mjs..."
+node --test $v2Test
+if ($LASTEXITCODE -ne 0) {
+    Write-VerifyStep "v2 Node Test Execution" $false "node --test exited with code $LASTEXITCODE"
+    exit $LASTEXITCODE
+}
+Write-VerifyStep "v2 Node Test Execution" $true "All Gate 0, Lesson Memory, Affinity, Watchdog & Worktree tests passed"
 
 Write-Host "`n==============================================================================" -ForegroundColor Green
 Write-Host " ALL HARNESS SUBSYSTEMS VERIFIED CLEANLY (100% OPERATIONAL)" -ForegroundColor Green

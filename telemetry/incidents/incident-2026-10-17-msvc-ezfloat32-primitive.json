@@ -5,9 +5,9 @@
   "trigger": "CMake / MSVC C++20 Native Compilation Failure",
   "compiler": "MSVC 19.38.33130 (Visual Studio 2022 Dev x64)",
   "raw_compiler_output": [
-    "C:\\Users\\5216p\\ezEngine\\Code\\EnginePlugins\\ColonyPlugin\\ColonyBallisticsSystem.h(45,5): error C2061: syntax error: identifier 'ezFloat32'",
-    "C:\\Users\\5216p\\ezEngine\\Code\\EnginePlugins\\ColonyPlugin\\ColonyBallisticsSystem.h(46,5): error C2061: syntax error: identifier 'ezFloat32'",
-    "C:\\Users\\5216p\\ezEngine\\Code\\EnginePlugins\\ColonyPlugin\\ColonyBallisticsSystem.h(57,5): error C2061: syntax error: identifier 'ezFloat32'"
+    "C:\\Users\\operator\\ezEngine\\Code\\EnginePlugins\\ColonyPlugin\\ColonyBallisticsSystem.h(45,5): error C2061: syntax error: identifier 'ezFloat32'",
+    "C:\\Users\\operator\\ezEngine\\Code\\EnginePlugins\\ColonyPlugin\\ColonyBallisticsSystem.h(46,5): error C2061: syntax error: identifier 'ezFloat32'",
+    "C:\\Users\\operator\\ezEngine\\Code\\EnginePlugins\\ColonyPlugin\\ColonyBallisticsSystem.h(57,5): error C2061: syntax error: identifier 'ezFloat32'"
   ],
   "triage_engine": {
     "device": "NVIDIA GeForce RTX 5090 Blackwell (Architecture: sm_120)",

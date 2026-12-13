@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = 8092;
-const BASE_DIR = path.resolve('c:/Users/5216p/Projects/autonomous-ai-engineering-harness/docs/showcase');
+const BASE_DIR = path.join(__dirname, 'docs', 'showcase');
 
 const MIME = {
     '.html': 'text/html; charset=utf-8',

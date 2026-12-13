@@ -36,7 +36,7 @@ function Run-Step($title, [scriptblock]$action) {
 
 function Flush-5090VRAM($roleTransition) {
     Write-Host "`n>>> [5090 VRAM FLUSH] Pipeline Role Transition: $roleTransition" -ForegroundColor Cyan
-    $venvPy = "C:\Users\5216p\Desktop\Aseprite-v1.3.9.2-x64\extensions\RetroDiffusion\stable-diffusion-aseprite\venv\Scripts\python.exe"
+    $venvPy = "$env:USERPROFILE\Desktop\Aseprite-v1.3.9.2-x64\extensions\RetroDiffusion\stable-diffusion-aseprite\venv\Scripts\python.exe"
     if (Test-Path $venvPy) {
         try {
             & $venvPy -c "import torch, gc; gc.collect(); torch.cuda.is_available() and (torch.cuda.empty_cache(), torch.cuda.ipc_collect())" 2>$null
@@ -133,7 +133,7 @@ while ($true) {
     # Role 4: Synchronize & Push Live Telemetry to GitHub Portfolio
     Flush-5090VRAM "AI Code Synthesis -> Telemetry Sync"
     Run-Step "Synchronizing & Publishing Live Telemetry to GitHub Portfolio" {
-        $portfolioRoot = "C:\Users\5216p\Projects\autonomous-ai-engineering-harness"
+        $portfolioRoot = Split-Path -Parent $PSScriptRoot
         if (Test-Path $portfolioRoot) {
             Push-Location $portfolioRoot
             try {

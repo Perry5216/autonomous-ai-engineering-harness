@@ -22,11 +22,11 @@ ENDPOINT_PRIMARY = "http://127.0.0.1:8877/v1/chat/completions"
 ENDPOINT_FALLBACK = "http://127.0.0.1:8080/v1/chat/completions"
 MODEL_NAME = "qwen3.8-flash-next"
 
-EZ_ROOT = os.path.abspath(r"C:\Users\5216p\ezEngine")
+EZ_ROOT = os.path.abspath(os.path.join(os.path.expanduser("~"), "ezEngine"))
 SCRATCH_DIR = os.path.join(EZ_ROOT, ".scratch")
 BATCH_JSON = os.path.join(EZ_ROOT, "ColonyPlaytest_NextWorkBatch.json")
 BATCH_MD = os.path.join(EZ_ROOT, "ColonyPlaytest_NextWorkBatch.md")
-PORTFOLIO_ROOT = os.path.abspath(r"C:\Users\5216p\Projects\autonomous-ai-engineering-harness")
+PORTFOLIO_ROOT = os.path.abspath(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 def query_ai(prompt: str, system_prompt: str, max_tokens: int = 4096) -> str:
     payload = {

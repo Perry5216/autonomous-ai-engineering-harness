@@ -1,3 +1,5 @@
+> **v2 Evolution Note (Dec 2026):** The single `:8877` Spark endpoint has evolved into a **10-lane Dual DGX Spark NVFP4 pool (`:8910`)** + **RTX 5090 Front-Door (`:8080`)** with Sticky KV Affinity, Gate 0 headless checks, and strict `RTX 5070 Ti C=0` display isolation — see [`v2-10lane-self-optimizing-studio.md`](v2-10lane-self-optimizing-studio.md) and [`ADR-0001`](adr/0001-asymmetric-10lane-dual-spark-5090-routing.md).
+
 # Asymmetric Tandem Architecture: Spark DRI + RTX 5090 Blackwell Reflex
 
 ## Executive Summary

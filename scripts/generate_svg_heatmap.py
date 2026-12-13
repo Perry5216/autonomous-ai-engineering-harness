@@ -193,8 +193,10 @@ def generate_svg_heatmap(
     return output_svg_path
 
 if __name__ == "__main__":
-    rep = os.path.abspath(r"C:\Users\5216p\ezEngine\ColonyPlaytestReport.json")
-    out1 = os.path.abspath(r"C:\Users\5216p\ezEngine\telemetry\playtest\heatmap_latest.svg")
-    out2 = os.path.abspath(r"C:\Users\5216p\Projects\autonomous-ai-engineering-harness\telemetry\playtest\heatmap_latest.svg")
+    ez_root = os.path.join(os.path.expanduser("~"), "ezEngine")
+    harness_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    rep = os.path.abspath(os.path.join(ez_root, "ColonyPlaytestReport.json"))
+    out1 = os.path.abspath(os.path.join(ez_root, "telemetry", "playtest", "heatmap_latest.svg"))
+    out2 = os.path.abspath(os.path.join(harness_root, "telemetry", "playtest", "heatmap_latest.svg"))
     generate_svg_heatmap(rep, out1)
     generate_svg_heatmap(rep, out2)

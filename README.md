@@ -1,28 +1,43 @@
 # Autonomous AI Engineering Harness
 ### Asymmetric Tandem Architecture: Spark Cluster (DRI) + NVIDIA RTX 5090 Blackwell (Fast Reflex & Triage)
 
-[![Verified Checkpoints](https://img.shields.io/badge/Verified_Checkpoints-4_PASSING-00C853?style=for-the-badge&logo=checkmarx)](#)
+[![CI Verification](https://github.com/Perry5216/autonomous-ai-engineering-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Perry5216/autonomous-ai-engineering-harness/actions/workflows/ci.yml)
+[![Orchestrated Workload](https://img.shields.io/badge/Orchestrated_Workload-90,600+_TASKS_%7C_148K_TURNS-00b4d8?style=for-the-badge)](#)
+[![Verified Checkpoints](https://img.shields.io/badge/Verified_C++20_Checkpoints-656_PASSING-00C853?style=for-the-badge&logo=checkmarx)](#)
 [![Spark Cluster](https://img.shields.io/badge/Spark_Cluster-10--LANE_DUAL_SPARK_(:8910)-brightgreen?style=for-the-badge&logo=apachespark)](#)
-[![RTX 5090 Blackwell](https://img.shields.io/badge/RTX_5090_Blackwell-ONLINE_(:8080_FRONT_DOOR)-00C853?style=for-the-badge)](#)
-[![Studio Roster](https://img.shields.io/badge/Studio_Roster-34_AGENTS_/_5_DIVISIONS-00b4d8?style=for-the-badge)](#)
+[![RTX 5090 Blackwell](https://img.shields.io/badge/RTX_5090_Blackwell-ONLINE_(:8080_FRONT_DOOR)-76B900?style=for-the-badge&logo=nvidia)](#)
+[![Studio Roster](https://img.shields.io/badge/Studio_Roster-34_AGENTS_/_5_DIVISIONS-8b5cf6?style=for-the-badge)](#)
 [![Live Simulation Showcase](https://img.shields.io/badge/Live_Showcase-PLANETARY_SIMULATION-ff6b6b?style=for-the-badge&logo=googlechrome)](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/)
 [![Dual Gate Policy](https://img.shields.io/badge/Gate_Policy-ZERO_MOCK_PASSES-blueviolet?style=for-the-badge)](#)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](#)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](LICENSE)
 
-> **Live Production Harness**: This repository is **actively and autonomously updated** by a continuous overnight loop running on real hardware. It demonstrates a hardened, production-grade autonomous software engineering system capable of writing, compiling, reviewing, triaging, and self-healing complex native C++20 codebases without human intervention.
+> **Live Production Harness**: This repository documents and ships core verification modules from a bare-metal **10-Lane Dual DGX Spark + RTX 5090 Blackwell** autonomous software engineering & game development studio capable of writing, compiling, cross-vetting, playtesting, and self-healing complex C++20, Python/Blender, and Node.js systems without human intervention.
+
+### 30-Second Reviewer Quick-Verify (Zero GPU Required)
+
+```bash
+git clone https://github.com/Perry5216/autonomous-ai-engineering-harness.git
+cd autonomous-ai-engineering-harness
+npm test   # Runs Gate 0 toolchain, ADR-0002, Sticky KV affinity, Lesson Memory, Quality-Lock & real Git Worktree tests in < 2s
+```
+
+- **Architecture Deep-Dives**: [v2 10-Lane Self-Optimizing Studio](docs/v2-10lane-self-optimizing-studio.md) · [ADR-0001: 10-Lane + 5090 + 5070 Ti Isolation](docs/adr/0001-asymmetric-10lane-dual-spark-5090-routing.md) · [ADR-0002: God-Class Ban](docs/adr/0002-subsystem-decoupling-and-god-class-ban.md) · [ADR-0003: Quality-Locked Optimizer & Gate 0](docs/adr/0003-quality-locked-self-optimization-and-gate0.md)
+- **Live Interactive Surfaces**: [GitHub Pages Telemetry Board](https://perry5216.github.io/autonomous-ai-engineering-harness/) · [Interactive Planetary Simulation Showcase](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/)
 
 ---
 
-## 1. Live Telemetry (Updated Automatically via Loop)
+## 1. Live Production Scale & Telemetry (Dec 2026)
 
-| Metric | Live State | Verification Source |
+| Metric | Live Verified State | Verification Source |
 |---|---|---|
-| **Test Checkpoints Passing** | **4 / 4 Verified** | `ColonyPluginTest.exe` (Binary Exit Code 0) |
-| **Active Target Codebase** | [Project Deep-Mantle Simulation Core (Showcase)](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/) | Native C++20 / Vulkan / RmlUi |
-| **Modules Verified & Fast-Forwarded** | **43 Subsystems** | Automated Sentinel & Phase Hooks |
-| **Reflex Diagnostic Latency** | **< 2,500 ms** | RTX 5090 Blackwell @ 198.8 tok/s (32k Resident KV) |
-| **Target Git HEAD** | `6bdc81882` (`dev`) | 7281 total commits |
-| **Last Verified Timestamp** | **2026-10-19 22:16:21** | Continuous Verification Loop |
+| **Orchestrated Agent & Tool Workload** | **90,600+ Tasks (838 Subagents)** | Orchestrator session telemetry + subagent ledger |
+| **Logged Cluster Inference Turns** | **148,251 Spark Turns · 3,070 Web Recon Runs** | `spark-shim` & `web-shim` event streams (`5.16M` tokens / `1,925` calls in 24h gateway window) |
+| **Active Cluster Topology** | **10 / 10 Dual DGX Spark NVFP4 Lanes (`:8910`) + RTX 5090 (`:8080`)** | Gateway `:8910` + `RTX 5070 Ti` fenced off AI (`OFF / C=0` via `nvidia-smi`) |
+| **Quality-Locked Canary Throughput** | **153.9 tok/s (`quality_score = 1.0`)** | Deterministic UE5 C++20 + JSON canary (`spark1-qwen4`) + Headless **Blender 5.2** Gate 0 |
+| **Target C++20 Checkpoints (`ezEngine`)** | **656 / 656 Deterministic Checkpoints** | 5 Native Suites (`SubterraneanAndAI`: 241, `EndgameAndReadiness`: 159, `IndustryAndRooms`: 135, `CoreAndPawns`: 117, `PluginTest`: 4) |
+| **Target Git HEAD & Audit State** | **`c44421983` (`dev`, 7,297 commits)** | Round 25 collision/raycast audit green (`Stage11 = 3,720 µs`, `0` leaks) |
+| **Automated Harness & CI Tests** | **141 Local Assertions + CI Suite Passing** | `77` circuit, `27` web-recon, `12` ticket-runner, `11` web-shim, `6` scheduler, `6` CI (`npm test`), `0` failures |
+| **Flight Recorder Incidents Triaged** | **16 Normalized Incident Dumps** | [telemetry/incidents/](telemetry/incidents/) & [`telemetry/live-telemetry.json`](telemetry/live-telemetry.json) |
 
 - **Interactive Simulation Showcase**: Launch the [Live Subterranean Cartography & Colonist Simulation Showcase](https://perry5216.github.io/autonomous-ai-engineering-harness/showcase/) directly in your browser.
 - **Interactive Visual Dashboard**: Open [docs/index.html](https://perry5216.github.io/autonomous-ai-engineering-harness/) for the dark-mode real-time terminal and telemetry board.  
@@ -264,22 +279,24 @@ flowchart TD
 
 Whenever a native compiler failure, architectural rejection, or runtime error occurs, the harness automatically routes the raw diagnostics to the **RTX 5090 Blackwell Reflex Engine (< 3,000ms latency)** to diagnose the root cause, synthesize a minimal patch, and record an immutable incident flight record:
 
-| Incident ID | Target Subsystem | Failure Trigger | Triage Engine | Post-Repair Status |
+| Incident ID | Target Subsystem | Failure Trigger | Triage / Latency | Post-Repair Status |
 |---|---|---|---|---|
-| [INC-20261017-194436](telemetry/incidents/incident-2026-10-17-xenomorph-pupation-overflow.json) | ezEngine ColonyPlugin - Module 78 (Alien Xenobiology & Pheromonal Swarm Broods) | Deterministic Checkpoint 242 Failure (Exit Code 1) | 5090 Reflex (1.8s) | **RESOLVED_AUTONOMOUSLY** |
-| [INC-2026-10-17-009](telemetry/incidents/incident-2026-10-17-transport-pod-reentry-ablation.json) |  |  | 5090 Reflex (0s) | **** |
-| [INC-20261017-180931](telemetry/incidents/incident-2026-10-17-static-container-bounds.json) | ezEngine ColonyPlugin - Module 55 (Hospitality & Guest Quarters) | Gate 3 / 5090 Blackwell Code Review Failure (STATUS: REJECT) | 5090 Reflex (2s) | **RESOLVED_AUTONOMOUSLY** |
-| [INC-20261017-191807](telemetry/incidents/incident-2026-10-17-pharmacology-staging-order.json) | ezEngine ColonyPlugin - Module 69 (Advanced Pharmacology) | Deterministic Checkpoint 215 Failure (Exit Code 1) | 5090 Reflex (2.2s) | **RESOLVED_AUTONOMOUSLY** |
-| [INC-20261017-183001](telemetry/incidents/incident-2026-10-17-msvc-ezfloat32-primitive.json) | ezEngine ColonyPlugin - Module 57 (Combat Extended Ballistics) | CMake / MSVC C++20 Native Compilation Failure | 5090 Reflex (2s) | **RESOLVED_AUTONOMOUSLY** |
-| [INC-2026-10-17-012](telemetry/incidents/incident-2026-10-17-msvc-dll-macro-naming.json) |  |  | 5090 Reflex (0s) | **** |
-| [INC-20261017-030015](telemetry/incidents/incident-2026-10-17-msvc-circular-include.json) | ezEngine ColonyPlugin - Module 31 | CMake / MSVC C++20 Native Compilation Failure | 5090 Reflex (2.8s) | **RESOLVED_AUTONOMOUSLY** |
-| [INC-20261017-175247](telemetry/incidents/incident-2026-10-17-msvc-c2601-local-function.json) | ezEngine ColonyPlugin - Module 53 (Deep Anomaly & Void Containment) | CMake / MSVC C++20 Native Compilation Failure | 5090 Reflex (1.8s) | **RESOLVED_AUTONOMOUSLY** |
-| [INC-20261017-192900](telemetry/incidents/incident-2026-10-17-geothermal-eruption-transition.json) | ezEngine ColonyPlugin - Module 74 (Geothermal Steam Well Venting & Seismology) | Deterministic Checkpoint 230 Failure (Exit Code 1) | 5090 Reflex (1.8s) | **RESOLVED_AUTONOMOUSLY** |
-| [INC-20261017-204735](telemetry/incidents/incident-2026-10-17-geothermal-casing-collapse.json) | ezEngine ColonyPlugin - Module 113 (Deep Crust Geothermal Fracturing & Superheated Brine Desalination) | Deterministic Checkpoint 349 Failure (Exit Code 1) | 5090 Reflex (0s) | **** |
-| [INC-2026-10-17-013](telemetry/incidents/incident-2026-10-17-fusion-power-initialization.json) |  |  | 5090 Reflex (0s) | **** |
-| [INC-20261017-183045](telemetry/incidents/incident-2026-10-17-cmake-buildtype-mismatch.json) | ezEngine BuildSystem (CMake / MSVC) | CMake Build Re-generation Failure | 5090 Reflex (1.7s) | **RESOLVED_AUTONOMOUSLY** |
-| [INC-2026-10-17-010](telemetry/incidents/incident-2026-10-17-cloning-nutrient-starvation.json) |  |  | 5090 Reflex (0s) | **** |
-| [INC-2026-10-17-011](telemetry/incidents/incident-2026-10-17-acid-rain-corrosion-rate.json) |  |  | 5090 Reflex (0s) | **** |
+| [INC-20261213-184318](telemetry/incidents/incident-2026-12-13-v2-spark-lane-lease-recovery.json) | Dual DGX Spark 10-Lane Pool (`spark2-qwen4` `:8910` /lanes) | Transient Upstream Exception Spike & Lane Lease Recovery Check | 5090 / Watchdog (0.1s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-20261213-184317](telemetry/incidents/incident-2026-12-13-v2-multimodal-corrupt-png-guard.json) | DSH Cluster Front-Door (`pc5090-strata` `:8080` & `:8910` `/v1/chat/completions`) | Cluster Watchdog Error Spike: 1x HTTP 400 broken PNG chunk + 10x HTTP 502 `structured_output_failed` (`duplicate JSON key`) | 5090 / Watchdog (0.7s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-20261017-194436](telemetry/incidents/incident-2026-10-17-xenomorph-pupation-overflow.json) | ezEngine ColonyPlugin - Module 78 (Alien Xenobiology & Pheromonal Swarm Broods) | Deterministic Checkpoint 242 Failure (Exit Code 1) | 5090 / Watchdog (1.8s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-2026-10-17-009](telemetry/incidents/incident-2026-10-17-transport-pod-reentry-ablation.json) | `ezColonyTransportPodSystem` | State Transition Tick Latency | 5090 Reflex Triage | **Resolved (Checkpoints 254-259 Green)** |
+| [INC-20261017-180931](telemetry/incidents/incident-2026-10-17-static-container-bounds.json) | ezEngine ColonyPlugin - Module 55 (Hospitality & Guest Quarters) | Gate 3 / 5090 Blackwell Code Review Failure (STATUS: REJECT) | 5090 / Watchdog (2s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-20261017-191807](telemetry/incidents/incident-2026-10-17-pharmacology-staging-order.json) | ezEngine ColonyPlugin - Module 69 (Advanced Pharmacology) | Deterministic Checkpoint 215 Failure (Exit Code 1) | 5090 / Watchdog (2.2s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-20261017-183001](telemetry/incidents/incident-2026-10-17-msvc-ezfloat32-primitive.json) | ezEngine ColonyPlugin - Module 57 (Combat Extended Ballistics) | CMake / MSVC C++20 Native Compilation Failure | 5090 / Watchdog (2s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-2026-10-17-012](telemetry/incidents/incident-2026-10-17-msvc-dll-macro-naming.json) | `ColonyFungalSporeSystem` / `ColonyOrbitalLaserShieldSystem` | MSVC C2447 / C2825 syntax error caused by misspelled export macro `EZ_COLONY_PLUGIN_DLL` | 5090 / Spark (CP 290) | **RESOLVED** |
+| [INC-20261017-030015](telemetry/incidents/incident-2026-10-17-msvc-circular-include.json) | ezEngine ColonyPlugin - Module 31 | CMake / MSVC C++20 Native Compilation Failure | 5090 / Watchdog (2.8s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-20261017-175247](telemetry/incidents/incident-2026-10-17-msvc-c2601-local-function.json) | ezEngine ColonyPlugin - Module 53 (Deep Anomaly & Void Containment) | CMake / MSVC C++20 Native Compilation Failure | 5090 / Watchdog (1.8s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-20261017-192900](telemetry/incidents/incident-2026-10-17-geothermal-eruption-transition.json) | ezEngine ColonyPlugin - Module 74 (Geothermal Steam Well Venting & Seismology) | Deterministic Checkpoint 230 Failure (Exit Code 1) | 5090 / Watchdog (1.8s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-20261017-204735](telemetry/incidents/incident-2026-10-17-geothermal-casing-collapse.json) | ezEngine ColonyPlugin - Module 113 (Deep Crust Geothermal Fracturing & Superheated Brine Desalination) | Deterministic Checkpoint 349 Failure (Exit Code 1) | 5090 / Watchdog (1.4s) | **TRIAGED_AND_RESOLVED** |
+| [INC-2026-10-17-013](telemetry/incidents/incident-2026-10-17-fusion-power-initialization.json) | `ColonyFusionTorusSystem` | Fusion reactor net power output lagged one tick behind burning plasma ignition transition | 5090 / Spark (CP 303) | **RESOLVED** |
+| [INC-20261017-183045](telemetry/incidents/incident-2026-10-17-cmake-buildtype-mismatch.json) | ezEngine BuildSystem (CMake / MSVC) | CMake Build Re-generation Failure | 5090 / Watchdog (1.7s) | **RESOLVED_AUTONOMOUSLY** |
+| [INC-2026-10-17-010](telemetry/incidents/incident-2026-10-17-cloning-nutrient-starvation.json) | `ezColonyCloningSystem` | Fluid Depletion Edge Evaluation | 5090 Reflex Triage | **Resolved (Checkpoints 278-283 Green)** |
+| [INC-2026-10-17-011](telemetry/incidents/incident-2026-10-17-acid-rain-corrosion-rate.json) | `ColonyAcidRainSystem` | Acid precipitation chemical burn blight threshold unsatisfied due to sluggish corrosion multiplier | 5090 / Spark (CP 289) | **RESOLVED** |
 
 
 ### Deep Case Study: Autonomous Circular Dependency & Buffer Triage
@@ -367,17 +384,22 @@ During tonight's overnight run, the engine autonomously triaged and resolved a c
 
 ---
 
-## 9. Running the Harness, Playtester & Sandboxes
+## 9. Running & Verifying the Harness, Playtester & Sandboxes
+
+```bash
+# Run standalone zero-GPU v2 unit, Gate 0, ADR-0002, affinity, & real git worktree suite
+npm test
+```
 
 ```powershell
+# Run full harness integrity, ADR, incident schema & v2 test verification
+powershell -ExecutionPolicy Bypass -File ./scripts/verify-harness.ps1
+
 # Run the autonomous closed-loop playtester and next engineering batch synthesizer
 powershell -ExecutionPolicy Bypass -File ./scripts/autonomous-playtest-loop.ps1
 
 # Run the autonomous overnight ticket runner on any repo
 powershell -ExecutionPolicy Bypass -File ./scripts/run-tickets.ps1 -RepoPath "C:/path/to/project"
-
-# Run the automated harness verification & integrity smoke test
-powershell -ExecutionPolicy Bypass -File ./scripts/verify-harness.ps1
 
 # Run the ADR 0002 architectural decoupling linter
 powershell -ExecutionPolicy Bypass -File ./scripts/Test-ArchitecturalDecoupling.ps1

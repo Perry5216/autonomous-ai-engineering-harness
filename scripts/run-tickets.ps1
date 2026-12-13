@@ -94,7 +94,7 @@ function Invoke-5090Diagnosis([string]$errorContext, [string]$taskContext) {
         if (Test-Path $lookupScript) {
             try {
                 Write-Log "[Web Grounding] Researching authoritative documentation & verified solutions for error signature..." "Cyan"
-                $uvExe = "C:\Users\5216p\.local\bin\uv.exe"
+                $uvExe = "$env:USERPROFILE\.local\bin\uv.exe"
                 if (Test-Path $uvExe) {
                     $webTruth = & $uvExe run --with ddgs python $lookupScript $errorContext $taskContext 2>$null | Out-String
                 } else {
@@ -434,7 +434,7 @@ Implement the source code and test files now.
             Write-Log "TICKET $($ticket.Number) COMMITTED TO GIT." "Green"
 
             # Auto-update public showcase portfolio repository (when targeting ColonyPlugin)
-            $syncScript = "C:\Users\5216p\Projects\autonomous-ai-engineering-harness\scripts\sync-portfolio.ps1"
+            $syncScript = Join-Path $PSScriptRoot "sync-portfolio.ps1"
             if ((Test-Path $syncScript) -and (Test-Path "$RepoPath\Output\Bin\WinVs2022Dev64\ColonyPluginTest.exe")) {
                 try {
                     Write-Log "[Portfolio Sync] Updating live showcase portfolio..." "Cyan"
